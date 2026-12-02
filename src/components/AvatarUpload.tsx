@@ -59,7 +59,7 @@ const AvatarUpload: React.FC<AvatarUploadProps> = ({
       const base64 = await compressImage(file);
       setPreview(base64);
 
-      const response = await fetch(API.BE.ME.PROD, {
+      const response = await fetch(API.BE.ME, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",

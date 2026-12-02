@@ -32,7 +32,7 @@ npm start
 ```
 The application will be available at `http://localhost:3000`.
 
-> **API environment:** The app automatically targets the correct backend based on `NODE_ENV`. When running `npm start` (development), all API calls go to `http://localhost:3000/api`. Production builds use the remote API. No configuration changes are needed to switch between environments.
+> **API environment:** The backend API base URL is configured via `REACT_APP_API_BASE_URL` (defaulting to `https://node-api-3m9u.onrender.com/api/` in code if unset). Copy `.env.example` to `.env` or `.env.local` to customize it locally (e.g., `REACT_APP_API_BASE_URL=http://localhost:3000/api/`), then restart `npm start`.
 
 ### Building for Production
 
@@ -79,3 +79,6 @@ The GitHub Action will then:
 The following secrets must be configured in your GitHub repository:
 - `NETLIFY_BUILD_HOOK`: The build hook URL from your Netlify site settings.
 - `DISCORD_WEBHOOK_URL`: The webhook URL for your Discord channel notifications.
+
+In your Netlify site settings (**Environment variables**), configure `REACT_APP_API_BASE_URL` (e.g., `https://node-api-3m9u.onrender.com/api/`) to set or override the backend API base URL for builds.
+

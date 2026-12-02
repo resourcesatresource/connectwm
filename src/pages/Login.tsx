@@ -85,7 +85,7 @@ function Login() {
     setIsSubmitting(true);
 
     try {
-      const response = await fetch(API.BE.AUTH.PROD, {
+      const response = await fetch(API.BE.AUTH, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

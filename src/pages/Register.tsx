@@ -106,7 +106,7 @@ function Register() {
     setIsSubmitting(true);
 
     try {
-      const response = await fetch(API.BE.USERS.PROD, {
+      const response = await fetch(API.BE.USERS, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

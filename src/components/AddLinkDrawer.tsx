@@ -64,7 +64,7 @@ const AddLinkDrawer: React.FC<AddLinkDrawerProps> = ({
         ...(formData.iconName && { iconName: formData.iconName }),
       };
 
-      const response = await fetch(`${API.BE.CUSTOMERS.PROD}/connections`, {
+      const response = await fetch(`${API.BE.CUSTOMERS}/connections`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",

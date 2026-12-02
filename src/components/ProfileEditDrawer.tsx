@@ -94,7 +94,7 @@ const ProfileEditDrawer: React.FC<ProfileEditDrawerProps> = ({ isOpen, onClose }
 
     setIsSubmitting(true);
     try {
-      const response = await fetch(`${API.BE.USERS.PROD}/me`, {
+      const response = await fetch(`${API.BE.USERS}/me`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",

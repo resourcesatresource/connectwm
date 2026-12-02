@@ -64,7 +64,7 @@ const EditLinkDrawer: React.FC<EditLinkDrawerProps> = ({
     setIsLoading(true);
     try {
       const response = await fetch(
-        `${API.BE.CUSTOMERS.PROD}/connections/${connection._id}`,
+        `${API.BE.CUSTOMERS}/connections/${connection._id}`,
         {
           method: "PATCH",
           headers: {

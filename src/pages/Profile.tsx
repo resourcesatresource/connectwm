@@ -71,7 +71,7 @@ function Profile() {
     setErrorMessage(null);
 
     try {
-      const response = await fetch(`${API.BE.CUSTOMERS.PROD}/${id}`);
+      const response = await fetch(`${API.BE.CUSTOMERS}/${id}`);
 
       if (!response.ok) {
         throw new Error("Unable to load this profile right now.");

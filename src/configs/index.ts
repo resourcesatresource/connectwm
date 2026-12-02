@@ -1,45 +1,33 @@
-const isDev =
-  process.env.REACT_APP_API_ENV !== "prod" &&
-  process.env.NODE_ENV === "development";
+const DEFAULT_API_BASE_URL = "https://node-api-3m9u.onrender.com/api/";
 
-const url = (dev: string, prod: string) => (isDev ? dev : prod);
-
-export const API = {
-  BE: {
-    BASE: {
-      DEV: "http://localhost:3000/api",
-      PROD: url(
-        "http://localhost:3000/api",
-        "https://node-api-452537150366.asia-south2.run.app/",
-      ),
-    },
-    CUSTOMERS: {
-      DEV: "http://localhost:3000/api/customers",
-      PROD: url(
-        "http://localhost:3000/api/customers",
-        "https://node-api-452537150366.asia-south2.run.app/api/customers",
-      ),
-    },
-    USERS: {
-      DEV: "http://localhost:3000/api/users",
-      PROD: url(
-        "http://localhost:3000/api/users",
-        "https://node-api-452537150366.asia-south2.run.app/api/users",
-      ),
-    },
-    AUTH: {
-      DEV: "http://localhost:3000/api/auth",
-      PROD: url(
-        "http://localhost:3000/api/auth",
-        "https://node-api-452537150366.asia-south2.run.app/api/auth",
-      ),
-    },
-    ME: {
-      DEV: "http://localhost:3000/api/users/me",
-      PROD: url(
-        "http://localhost:3000/api/users/me",
-        "https://node-api-452537150366.asia-south2.run.app/api/users/me",
-      ),
-    },
-  },
+/**
+ * Resolves and normalizes the backend API base URL from `REACT_APP_API_BASE_URL`
+ * (or the default production URL), stripping trailing slashes so endpoint paths
+ * join without double slashes.
+ */
+export const getApiBaseUrl = (
+  envValue: string | undefined = process.env.REACT_APP_API_BASE_URL,
+): string => {
+  const raw = envValue?.trim() || DEFAULT_API_BASE_URL;
+  return raw.replace(/\/+$/, "");
 };
+
+/**
+ * Builds the backend endpoint map from the resolved base URL.
+ */
+export const createApiConfig = (baseUrl?: string) => {
+  const normalizedBase = getApiBaseUrl(baseUrl);
+
+  return {
+    BE: {
+      BASE: normalizedBase,
+      CUSTOMERS: `${normalizedBase}/customers`,
+      USERS: `${normalizedBase}/users`,
+      AUTH: `${normalizedBase}/auth`,
+      ME: `${normalizedBase}/users/me`,
+    },
+  };
+};
+
+export const API = createApiConfig();
+

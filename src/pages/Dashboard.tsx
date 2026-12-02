@@ -63,7 +63,7 @@ const Dashboard: React.FC = () => {
     setError(null);
 
     try {
-      const response = await fetch(`${API.BE.CUSTOMERS.PROD}/${user._id}`);
+      const response = await fetch(`${API.BE.CUSTOMERS}/${user._id}`);
 
       if (!response.ok) {
         throw new Error("Unable to load your links. Please try again later.");
@@ -86,7 +86,7 @@ const Dashboard: React.FC = () => {
     if (!token) return;
     try {
       const response = await fetch(
-        `${API.BE.CUSTOMERS.PROD}/connections/${connectionId}`,
+        `${API.BE.CUSTOMERS}/connections/${connectionId}`,
         {
           method: "PATCH",
           headers: {
@@ -126,7 +126,7 @@ const Dashboard: React.FC = () => {
 
     try {
       const response = await fetch(
-        `${API.BE.CUSTOMERS.PROD}/connections/${linkToDelete}`,
+        `${API.BE.CUSTOMERS}/connections/${linkToDelete}`,
         {
           method: "DELETE",
           headers: {
