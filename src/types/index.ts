@@ -19,6 +19,7 @@ export interface Connection {
 
 export interface CustomerDetails {
   _id: string;
+  bio?: string;
   name: string;
   isGold: boolean;
   userId: {

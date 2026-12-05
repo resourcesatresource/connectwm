@@ -20,6 +20,7 @@ import { Separator } from "../components/ui/separator";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../components/ui/tooltip";
 import ProfileEditDrawer from "../components/ProfileEditDrawer";
 import AvatarUpload from "../components/AvatarUpload";
+import ProfileBioEditor from "../components/ProfileBioEditor";
 
 function CopyButton({ value }: { value: string }) {
   const [copied, setCopied] = React.useState(false);
@@ -104,6 +105,8 @@ const MyProfile: React.FC = () => {
               Manage your personal information and account settings.
             </p>
           </div>
+
+          <ProfileBioEditor userId={user._id} />
 
           <Card className="overflow-hidden border-border/60 bg-card/60 shadow-sm">
             <CardHeader className="border-b border-border/40 bg-muted/20 pb-8 pt-8">

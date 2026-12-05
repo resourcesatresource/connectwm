@@ -13,7 +13,6 @@ import {
 
 import { HugeiconsIcon } from "@hugeicons/react";
 
-import Header from "../components/layout/Header";
 import CardList from "../components/CardList";
 import { API } from "../configs";
 import { Connection, CustomerDetails } from "../types";
@@ -134,10 +133,6 @@ function Profile() {
           </div>
         )}
         
-        <div className="flex-1">
-          <Header />
-        </div>
-
         <Card
           id="profile-overview"
           className="overflow-hidden border-border/70 bg-card/80"
@@ -191,10 +186,10 @@ function Profile() {
                 <CardTitle className="text-3xl font-semibold tracking-tight text-foreground sm:text-5xl">
                   {isLoading ? "Loading profile..." : customer?.name || "Connect profile"}
                 </CardTitle>
-                <CardDescription className="max-w-2xl text-base leading-7 sm:text-lg">
+                <CardDescription className="max-w-2xl whitespace-pre-wrap text-base leading-7 sm:text-lg">
                   {errorMessage
                     ? "The profile could not be loaded. You can retry the request below."
-                    : "A single page with the most important places to follow, watch, buy, book, or get in touch."}
+                    : customer?.bio || ""}
                 </CardDescription>
               </CardHeader>
             </div>
