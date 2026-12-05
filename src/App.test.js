@@ -2,6 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import App from "./App";
 
 beforeEach(() => {
+  window.history.replaceState({}, "", "/u/507f1f77bcf86cd799439011");
   global.fetch = jest.fn(() =>
     Promise.resolve({
       ok: true,

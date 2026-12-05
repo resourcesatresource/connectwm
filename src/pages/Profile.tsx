@@ -108,7 +108,11 @@ function Profile() {
 
   useEffect(() => {
     fetchConnections(paramId || fallbackCustomerId);
-    return () => { requestId.current++; };
+    return () => {
+      // Invalidate requests still pending when the profile changes or unmounts.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      requestId.current++;
+    };
     // Fetch when the requested profile changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paramId]);
