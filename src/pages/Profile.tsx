@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
 import {
   UserIcon,
   Link01Icon,
@@ -13,6 +13,7 @@ import {
 
 import { HugeiconsIcon } from "@hugeicons/react";
 
+import { profileIdentifier, profilePath } from "../utils/profileUrl";
 import CardList from "../components/CardList";
 import { API } from "../configs";
 import { Connection, CustomerDetails } from "../types";
@@ -40,6 +41,9 @@ import { Skeleton } from "../components/ui/skeleton";
 
 function Profile() {
   const { isAuthenticated, user } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const requestId = useRef(0);
   const fallbackCustomerId = "679c9f686c20cfe813435e8b";
 
   const { customerId: paramId } = useParams<{ customerId: string }>();
@@ -66,11 +70,12 @@ function Profile() {
 
 
   const fetchConnections = async (id: string) => {
+    const currentRequest = ++requestId.current;
     setIsLoading(true);
     setErrorMessage(null);
 
     try {
-      const response = await fetch(`${API.BE.CUSTOMERS}/${id}`);
+      const response = await fetch(`${API.BE.CUSTOMERS}/${encodeURIComponent(id)}`);
 
       if (!response.ok) {
         throw new Error("Unable to load this profile right now.");
@@ -79,9 +84,16 @@ function Profile() {
       const data: CustomerDetails[] = await response.json();
       const customerDetails = data?.[0] ?? null;
 
+      if (currentRequest !== requestId.current) return;
+      const username = customerDetails?.userId?.username;
+      const userId = customerDetails?.userId?._id;
+      if (userId && profileIdentifier(userId, username) !== id) {
+        navigate(`${profilePath(userId, username)}${location.search}${location.hash}`, { replace: true });
+      }
       setCustomer(customerDetails);
       setConnectionList(customerDetails?.connections ?? []);
     } catch (error) {
+      if (currentRequest !== requestId.current) return;
       setCustomer(null);
       setConnectionList([]);
       setErrorMessage(
@@ -90,12 +102,15 @@ function Profile() {
           : "Something went wrong while loading this profile."
       );
     } finally {
-      setIsLoading(false);
+      if (currentRequest === requestId.current) setIsLoading(false);
     }
   };
 
   useEffect(() => {
     fetchConnections(paramId || fallbackCustomerId);
+    return () => { requestId.current++; };
+    // Fetch when the requested profile changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paramId]);
 
   return (
@@ -109,7 +124,7 @@ function Profile() {
           <div className="flex items-center gap-3 rounded-2xl border border-primary/20 bg-primary/5 px-4 py-3 shadow-sm sm:px-6">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
               <HugeiconsIcon 
-                icon={user?._id === (paramId || customer?._id || fallbackCustomerId) ? EyeIcon : DashboardSpeed01Icon} 
+                icon={user?._id === customer?.userId?._id ? EyeIcon : DashboardSpeed01Icon} 
                 size={16} 
                 strokeWidth={2} 
               />
@@ -117,9 +132,9 @@ function Profile() {
             <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2">
               <p className="text-sm font-medium text-foreground">
                 <span className="font-bold text-primary">
-                  {user?._id === (paramId || customer?._id || fallbackCustomerId) ? "Public View:" : "Authenticated:"}
+                  {user?._id === customer?.userId?._id ? "Public View:" : "Authenticated:"}
                 </span>{" "}
-                {user?._id === (paramId || customer?._id || fallbackCustomerId) 
+                {user?._id === customer?.userId?._id 
                   ? "This is how others see your profile." 
                   : `Viewing ${customer?.name || "this"} profile.`}
               </p>

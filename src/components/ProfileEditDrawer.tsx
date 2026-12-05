@@ -188,7 +188,7 @@ const ProfileEditDrawer: React.FC<ProfileEditDrawerProps> = ({ isOpen, onClose }
                   <FieldError>{errors.username}</FieldError>
                 ) : (
                   <FieldDescription className="mt-2 text-xs text-muted-foreground">
-                    This is your unique handle (e.g., @{username || "username"}). URL support for usernames is coming soon.
+                    This is your unique handle (e.g., @{username || "username"}). Your public profile link uses this username.
                   </FieldDescription>
                 )}
               </Field>

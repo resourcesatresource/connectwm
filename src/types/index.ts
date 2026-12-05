@@ -25,6 +25,7 @@ export interface CustomerDetails {
   userId: {
     _id: string;
     profileImage?: string;
+    username?: string;
   };
   connections: Connection[];
   createdAt: string;

@@ -3,6 +3,7 @@ import { CopyIcon, Share01Icon, Link01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { toast } from "sonner";
 
+import { profilePath } from "../utils/profileUrl";
 import { Button } from "./ui/button";
 import { Card, CardContent } from "./ui/card";
 
@@ -12,7 +13,7 @@ interface ShareProfileCardProps {
 }
 
 const ShareProfileCard: React.FC<ShareProfileCardProps> = ({ customerId, username }) => {
-  const profileUrl = `${window.location.origin}/u/${username || customerId}`;
+  const profileUrl = `${window.location.origin}${profilePath(customerId, username)}`;
 
   const copyToClipboard = async () => {
     try {

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, ReactNode } from "react";
+import React, { createContext, useContext, useState, useCallback, ReactNode } from "react";
 import { User } from "../types";
 
 interface AuthContextType {
@@ -25,12 +25,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setUser(newUser);
   };
 
-  const logout = () => {
+  const logout = useCallback(() => {
     localStorage.removeItem("connectwm-token");
     localStorage.removeItem("connectwm-user");
     setToken(null);
     setUser(null);
-  };
+  }, []);
 
   const isAuthenticated = !!token;
 

@@ -12,6 +12,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
+import { profilePath } from "../../utils/profileUrl";
 import BrandMark from "../BrandMark";
 import { useTheme } from "../theme-provider";
 import { Button } from "../ui/button";
@@ -98,7 +99,7 @@ const Header: React.FC = () => {
                 </DropdownMenuItem>
                 {user && (
                   <DropdownMenuItem asChild className="rounded-xl cursor-pointer mx-1">
-                    <Link to={`/u/${user._id}`} className="flex items-center gap-2.5 w-full">
+                    <Link to={profilePath(user._id, user.username)} className="flex items-center gap-2.5 w-full">
                       <HugeiconsIcon icon={Link01Icon} size={16} strokeWidth={1.8} />
                       Public Profile
                     </Link>
