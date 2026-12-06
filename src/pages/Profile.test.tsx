@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import Profile from "./Profile";
 
@@ -7,12 +7,18 @@ jest.mock("../context/AuthContext", () => ({ useAuth: () => ({ isAuthenticated: 
 jest.mock("../components/CardList", () => () => <div>Links</div>);
 
 const userId = "507f1f77bcf86cd799439011";
-const profile = (username?: string) => [{ _id: "customer", name: "Sam", userId: { _id: userId, username }, connections: [] }];
+const profile = (username?: string, bio?: string) => [
+  { _id: "customer", name: "Sam", bio, userId: { _id: userId, username }, connections: [] },
+];
 const Location = () => { const location = useLocation(); return <output data-testid="location">{location.pathname + location.search + location.hash}</output>; };
 function show(path: string) {
   return render(<MemoryRouter initialEntries={[path]}><Location /><Routes><Route path="/u/:customerId" element={<Profile />} /></Routes></MemoryRouter>);
 }
-afterEach(() => jest.restoreAllMocks());
+afterEach(() => {
+  jest.restoreAllMocks();
+  delete (navigator as { share?: unknown }).share;
+  document.title = "ConnectWM | Connect With Me";
+});
 
 test("replaces an ID link with the username and preserves query and fragment", async () => {
   jest.spyOn(global, "fetch").mockResolvedValue({ ok: true, json: async () => profile("sam") } as Response);
@@ -40,4 +46,28 @@ test("does not redirect when loading a profile fails", async () => {
   show(`/u/${userId}`);
   expect(await screen.findByText("Unable to load social links")).toBeInTheDocument();
   expect(screen.getByTestId("location")).toHaveTextContent(`/u/${userId}`);
+});
+
+test("sets expressive document title and shares name:bio payload", async () => {
+  const shareMock = jest.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, "share", {
+    configurable: true,
+    value: shareMock,
+  });
+
+  jest.spyOn(global, "fetch").mockResolvedValue({
+    ok: true,
+    json: async () => profile("sam", "Building useful web tools"),
+  } as Response);
+
+  show(`/u/sam`);
+  expect(await screen.findByText("Sam")).toBeInTheDocument();
+  await waitFor(() => expect(document.title).toBe("Sam: Building useful web tools | ConnectWM"));
+
+  fireEvent.click(screen.getByRole("button", { name: /share/i }));
+  expect(shareMock).toHaveBeenCalledWith({
+    title: "Sam",
+    text: "Sam: Building useful web tools",
+    url: `${window.location.origin}/u/sam`,
+  });
 });

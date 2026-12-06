@@ -47,6 +47,7 @@ const Dashboard: React.FC = () => {
   const { token } = useAuth();
   const { userProfile: user } = useProfile();
   const [connections, setConnections] = useState<Connection[]>([]);
+  const [bio, setBio] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isAddDrawerOpen, setIsAddDrawerOpen] = useState(false);
@@ -73,6 +74,7 @@ const Dashboard: React.FC = () => {
       const customerDetails = data?.[0] ?? null;
 
       setConnections(customerDetails?.connections || []);
+      setBio(customerDetails?.bio || "");
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "An unexpected error occurred.",
@@ -185,6 +187,9 @@ const Dashboard: React.FC = () => {
                 <ShareProfileCard
                   customerId={user._id}
                   username={user.username}
+                  name={user.name}
+                  bio={bio}
+                  profileImage={user.profileImage}
                 />
                 <DashboardStats connections={connections} />
               </>
