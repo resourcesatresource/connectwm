@@ -10,6 +10,7 @@ import { Link } from "react-router-dom";
 import Header from "../components/layout/Header";
 import DashboardCard from "../components/DashboardCard";
 import DashboardStats from "../components/DashboardStats";
+import LinkFilters from "../components/LinkFilters";
 import { filterAndSortLinks, iconUpdatePayload } from "../utils/dashboardLinks";
 import ShareProfileCard from "../components/ShareProfileCard";
 import AddLinkDrawer from "../components/AddLinkDrawer";
@@ -274,10 +275,9 @@ const Dashboard: React.FC = () => {
               {missingDescriptions > 0 && <p className="text-sm text-muted-foreground">{missingDescriptions} {missingDescriptions === 1 ? "link could" : "links could"} use a description. Use Edit on a link to add one.</p>}
             </CardContent></Card>
           )}
-          {!isLoading && !error && connections.length > 0 && <div className="flex flex-wrap gap-4">
-            <div><label htmlFor="link-search" className="mb-1 block text-sm font-medium">Search links</label><input id="link-search" type="search" className="h-10 rounded-md border border-input bg-background px-3" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name, URL or description" /></div>
-            <div><label htmlFor="link-sort" className="mb-1 block text-sm font-medium">Sort links</label><select id="link-sort" className="h-10 rounded-md border border-input bg-background px-3" value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option value="original">Original order</option><option value="name">Name</option><option value="created">Recently added</option><option value="updated">Recently updated</option></select></div>
-          </div>}
+          {!isLoading && !error && connections.length > 0 && (
+            <LinkFilters search={search} onSearchChange={setSearch} sortBy={sortBy} onSortChange={setSortBy} />
+          )}
           <section className="flex-1">
             {isLoading ? (
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
