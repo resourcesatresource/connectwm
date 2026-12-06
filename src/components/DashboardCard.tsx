@@ -37,6 +37,7 @@ interface DashboardCardProps {
     username: string;
     url: string;
     iconName?: string;
+    createdAt?: string;
     updatedAt?: string;
   };
   onEdit?: () => void;
@@ -71,7 +72,7 @@ const DashboardCard: React.FC<DashboardCardProps> = ({
   onDelete,
   onIconChange,
 }) => {
-  const { name, username, url, iconName, updatedAt } = platform;
+  const { name, username, url, iconName, createdAt, updatedAt } = platform;
   const { icon: Icon } = getPlatformMeta(url, name, iconName);
   const [isIconTrayOpen, setIsIconTrayOpen] = useState(false);
 
@@ -98,7 +99,7 @@ const DashboardCard: React.FC<DashboardCardProps> = ({
                 <Badge variant="outline" className="border-border/70 bg-secondary/40">
                   {getDomain(url)}
                 </Badge>
-                {updatedAt && (
+                {updatedAt && !Number.isNaN(Date.parse(updatedAt)) && (
                   <TooltipProvider delayDuration={200}>
                     <Tooltip>
                       <TooltipTrigger>
@@ -120,6 +121,10 @@ const DashboardCard: React.FC<DashboardCardProps> = ({
             </div>
             <div className="flex flex-col gap-1">
               <CardTitle className="text-xl text-foreground">{name}</CardTitle>
+              {(createdAt || updatedAt) && <div className="text-xs text-muted-foreground space-y-1">
+                {createdAt && !Number.isNaN(Date.parse(createdAt)) && <p>Added {formatFull(createdAt)}</p>}
+                {updatedAt && !Number.isNaN(Date.parse(updatedAt)) && <p>Last updated {formatFull(updatedAt)}</p>}
+              </div>}
               <CardDescription className="line-clamp-1 text-sm">
                 {url.replace(/^https?:\/\//, "")}
               </CardDescription>
