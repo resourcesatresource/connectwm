@@ -47,6 +47,37 @@ export function validateRegisterPassword(value: string): string | undefined {
   return undefined;
 }
 
+export function validateNewPassword(
+  value: string,
+  currentPassword?: string
+): string | undefined {
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return "New password is required.";
+  }
+  if (trimmed.length < PASSWORD_MIN_LENGTH) {
+    return `New password must be at least ${PASSWORD_MIN_LENGTH} characters.`;
+  }
+  if (currentPassword && currentPassword.trim() && trimmed === currentPassword.trim()) {
+    return "New password must be different from your current password.";
+  }
+  return undefined;
+}
+
+export function validateConfirmPassword(
+  newPassword: string,
+  confirmPassword: string
+): string | undefined {
+  const trimmedConfirm = confirmPassword.trim();
+  if (!trimmedConfirm) {
+    return "Please confirm your new password.";
+  }
+  if (trimmedConfirm !== newPassword.trim()) {
+    return "Passwords do not match.";
+  }
+  return undefined;
+}
+
 export function validateProfileName(value: string): string | undefined {
   const trimmed = value.trim();
   if (!trimmed || !TRIM_REGEX.test(trimmed)) {

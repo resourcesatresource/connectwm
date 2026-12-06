@@ -22,6 +22,13 @@ describe("API configuration", () => {
       CUSTOMERS: "https://node-api-3m9u.onrender.com/api/customers",
       USERS: "https://node-api-3m9u.onrender.com/api/users",
       AUTH: "https://node-api-3m9u.onrender.com/api/auth",
+      VERIFY_TOKEN: "https://node-api-3m9u.onrender.com/api/auth/verify-token",
+      REQUEST_RESET_PASSWORD:
+        "https://node-api-3m9u.onrender.com/api/auth/request-reset-password",
+      RESET_PASSWORD:
+        "https://node-api-3m9u.onrender.com/api/auth/reset-password",
+      CHANGE_PASSWORD:
+        "https://node-api-3m9u.onrender.com/api/users/change-password",
       ME: "https://node-api-3m9u.onrender.com/api/users/me",
     });
   });
@@ -48,6 +55,11 @@ describe("API configuration", () => {
       CUSTOMERS: "http://localhost:3000/api/customers",
       USERS: "http://localhost:3000/api/users",
       AUTH: "http://localhost:3000/api/auth",
+      VERIFY_TOKEN: "http://localhost:3000/api/auth/verify-token",
+      REQUEST_RESET_PASSWORD:
+        "http://localhost:3000/api/auth/request-reset-password",
+      RESET_PASSWORD: "http://localhost:3000/api/auth/reset-password",
+      CHANGE_PASSWORD: "http://localhost:3000/api/users/change-password",
       ME: "http://localhost:3000/api/users/me",
     });
   });
@@ -57,6 +69,14 @@ describe("API configuration", () => {
     expect(API.BE.CUSTOMERS).toBe(`${API.BE.BASE}/customers`);
     expect(API.BE.USERS).toBe(`${API.BE.BASE}/users`);
     expect(API.BE.AUTH).toBe(`${API.BE.BASE}/auth`);
+    expect(API.BE.VERIFY_TOKEN).toBe(`${API.BE.BASE}/auth/verify-token`);
+    expect(API.BE.REQUEST_RESET_PASSWORD).toBe(
+      `${API.BE.BASE}/auth/request-reset-password`,
+    );
+    expect(API.BE.RESET_PASSWORD).toBe(`${API.BE.BASE}/auth/reset-password`);
+    expect(API.BE.CHANGE_PASSWORD).toBe(
+      `${API.BE.BASE}/users/change-password`,
+    );
     expect(API.BE.ME).toBe(`${API.BE.BASE}/users/me`);
   });
 });

@@ -1,5 +1,5 @@
 import { type ChangeEvent, type FormEvent, useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import Header from "../components/layout/Header";
 import { Alert, AlertDescription, AlertTitle } from "../components/ui/alert";
@@ -24,6 +24,7 @@ import {
   FieldLabel,
 } from "../components/ui/field";
 import { Input } from "../components/ui/input";
+import { PasswordInput } from "../components/PasswordInput";
 import {
   validateEmail,
   validateRequiredTrimmed,
@@ -44,11 +45,25 @@ const initialValues: LoginValues = {
 function Login() {
   const { login, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const locationState = location.state as { passwordResetSuccess?: boolean } | null;
   const [values, setValues] = useState<LoginValues>(initialValues);
   const [errors, setErrors] = useState<LoginErrors>({});
-  const [formMessage, setFormMessage] = useState<string | null>(null);
+  const [formMessage, setFormMessage] = useState<string | null>(
+    locationState?.passwordResetSuccess
+      ? "Your password has been updated. Sign in with your new password."
+      : null
+  );
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (locationState?.passwordResetSuccess) {
+      setFormMessage(
+        "Your password has been updated. Sign in with your new password."
+      );
+    }
+  }, [locationState?.passwordResetSuccess]);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -197,12 +212,25 @@ function Login() {
                   </Field>
 
                   <Field data-invalid={!!errors.password}>
-                    <FieldLabel htmlFor="password">Password</FieldLabel>
+                    <div className="flex items-center justify-between gap-2">
+                      <FieldLabel htmlFor="password">Password</FieldLabel>
+                      <Link
+                        to="/forgot-password"
+                        state={
+                          values.email.trim()
+                            ? { email: values.email.trim() }
+                            : undefined
+                        }
+                        className="text-sm font-medium text-primary hover:underline"
+                      >
+                        Forgot password?
+                      </Link>
+                    </div>
                     <FieldContent>
-                      <Input
+                      <PasswordInput
                         id="password"
                         name="password"
-                        type="password"
+                        autoComplete="current-password"
                         placeholder="••••••••"
                         value={values.password}
                         onChange={handleChange("password")}

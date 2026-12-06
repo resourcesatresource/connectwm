@@ -8,6 +8,7 @@ import {
   Edit01Icon,
   Copy01Icon,
   CheckmarkCircle01Icon,
+  LockPasswordIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
@@ -19,6 +20,7 @@ import { Button } from "../components/ui/button";
 import { Separator } from "../components/ui/separator";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../components/ui/tooltip";
 import ProfileEditDrawer from "../components/ProfileEditDrawer";
+import ChangePasswordDrawer from "../components/ChangePasswordDrawer";
 import AvatarUpload from "../components/AvatarUpload";
 import ProfileBioEditor from "../components/ProfileBioEditor";
 
@@ -76,6 +78,7 @@ function CopyField({ label, value, icon, mono = false }: { label: string; value:
 const MyProfile: React.FC = () => {
   const { userProfile: user, isLoading } = useProfile();
   const [isEditOpen, setIsEditOpen] = React.useState(false);
+  const [isChangePasswordOpen, setIsChangePasswordOpen] = React.useState(false);
 
   if (isLoading && !user) {
     return (
@@ -173,10 +176,23 @@ const MyProfile: React.FC = () => {
                 <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
                   Security & Privacy
                 </h3>
-                <div className="flex flex-col gap-3">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <p className="text-sm text-muted-foreground">
-                    Your account is secured with standard encryption. You can update your profile information anytime to change how you appear on your public profile.
+                    Your account is secured with standard encryption. Update your password regularly to keep your account safe.
                   </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-fit shrink-0 rounded-2xl border-border/70"
+                    onClick={() => setIsChangePasswordOpen(true)}
+                  >
+                    <HugeiconsIcon
+                      icon={LockPasswordIcon}
+                      data-icon="inline-start"
+                      size={16}
+                    />
+                    Change Password
+                  </Button>
                 </div>
               </div>
             </CardContent>
@@ -187,6 +203,11 @@ const MyProfile: React.FC = () => {
       <ProfileEditDrawer 
         isOpen={isEditOpen} 
         onClose={() => setIsEditOpen(false)} 
+      />
+
+      <ChangePasswordDrawer
+        isOpen={isChangePasswordOpen}
+        onClose={() => setIsChangePasswordOpen(false)}
       />
     </main>
   );
