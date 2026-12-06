@@ -75,7 +75,7 @@ function ResetPassword() {
 
     const verifyToken = async () => {
       try {
-        const response = await fetch(API.BE.VERIFY_TOKEN, {
+        const response = await fetch(`${API.BE.AUTH}/verify-reset-token`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",

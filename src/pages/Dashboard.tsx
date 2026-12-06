@@ -10,6 +10,7 @@ import { Link } from "react-router-dom";
 import Header from "../components/layout/Header";
 import DashboardCard from "../components/DashboardCard";
 import DashboardStats from "../components/DashboardStats";
+import LinkFilters from "../components/LinkFilters";
 import { filterAndSortLinks, iconUpdatePayload } from "../utils/dashboardLinks";
 import ShareProfileCard from "../components/ShareProfileCard";
 import AddLinkDrawer from "../components/AddLinkDrawer";
@@ -52,6 +53,7 @@ const Dashboard: React.FC = () => {
   const [bio, setBio] = useState("");
   const [sortBy, setSortBy] = useState("original");
   const [search, setSearch] = useState("");
+  const [reordering, setReordering] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isAddDrawerOpen, setIsAddDrawerOpen] = useState(false);
@@ -117,6 +119,22 @@ const Dashboard: React.FC = () => {
           err instanceof Error ? err.message : "Something went wrong.",
       });
     }
+  };
+
+  const moveLink = async (index: number, direction: number) => {
+    if (!token || reordering) return;
+    const next = [...connections];
+    const target = index + direction;
+    if (target < 0 || target >= next.length) return;
+    [next[index], next[target]] = [next[target], next[index]];
+    setReordering(true);
+    try {
+      const response = await fetch(`${API.BE.CUSTOMERS}/connections/order`, { method: "PATCH", headers: { "Content-Type": "application/json", "x-auth-token": token }, body: JSON.stringify({ connectionIds: next.map((item) => item._id) }) });
+      if (!response.ok) throw new Error("Unable to reorder links. Refresh and try again.");
+      const updated: CustomerDetails = await response.json();
+      setConnections(updated.connections);
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Unable to reorder links."); }
+    finally { setReordering(false); }
   };
 
   const handleDeleteClick = (id: string) => {
@@ -257,10 +275,9 @@ const Dashboard: React.FC = () => {
               {missingDescriptions > 0 && <p className="text-sm text-muted-foreground">{missingDescriptions} {missingDescriptions === 1 ? "link could" : "links could"} use a description. Use Edit on a link to add one.</p>}
             </CardContent></Card>
           )}
-          {!isLoading && !error && connections.length > 0 && <div className="flex flex-wrap gap-4">
-            <div><label htmlFor="link-search" className="mb-1 block text-sm font-medium">Search links</label><input id="link-search" type="search" className="h-10 rounded-md border border-input bg-background px-3" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name, URL or description" /></div>
-            <div><label htmlFor="link-sort" className="mb-1 block text-sm font-medium">Sort links</label><select id="link-sort" className="h-10 rounded-md border border-input bg-background px-3" value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option value="original">Original order</option><option value="name">Name</option><option value="created">Recently added</option><option value="updated">Recently updated</option></select></div>
-          </div>}
+          {!isLoading && !error && connections.length > 0 && (
+            <LinkFilters search={search} onSearchChange={setSearch} sortBy={sortBy} onSortChange={setSortBy} />
+          )}
           <section className="flex-1">
             {isLoading ? (
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -306,8 +323,9 @@ const Dashboard: React.FC = () => {
             ) : connections.length > 0 ? (
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {displayedConnections.map((connection) => (
+                  <div key={connection._id}>
+                  {sortBy === "original" && !search.trim() && <div className="flex gap-2 mb-2"><Button variant="outline" size="sm" disabled={reordering || connections[0]._id === connection._id} onClick={() => moveLink(connections.findIndex((item) => item._id === connection._id), -1)} aria-label={`Move ${connection.name} up`}>Move up</Button><Button variant="outline" size="sm" disabled={reordering || connections[connections.length - 1]._id === connection._id} onClick={() => moveLink(connections.findIndex((item) => item._id === connection._id), 1)} aria-label={`Move ${connection.name} down`}>Move down</Button></div>}
                   <DashboardCard
-                    key={connection._id}
                     platform={{
                       name: connection.name,
                       username: connection.description,
@@ -322,6 +340,7 @@ const Dashboard: React.FC = () => {
                       handleIconChange(connection._id, iconName)
                     }
                   />
+                  </div>
                 ))}
               </div>
             ) : (
