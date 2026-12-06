@@ -35,10 +35,16 @@ test("retains the ID when a username is absent", async () => {
 });
 
 test("retains the ID for usernames interpreted as database IDs", async () => {
-  jest.spyOn(global, "fetch").mockResolvedValue({ ok: true, json: async () => profile("abcdefghijkl") } as Response);
+  jest.spyOn(global, "fetch").mockResolvedValue({ ok: true, json: async () => profile("507f1f77bcf86cd799439099") } as Response);
   show(`/u/${userId}`);
   expect(await screen.findByText("Sam")).toBeInTheDocument();
   expect(screen.getByTestId("location")).toHaveTextContent(`/u/${userId}`);
+});
+
+test("uses 12-character usernames in profile URLs", async () => {
+  jest.spyOn(global, "fetch").mockResolvedValue({ ok: true, json: async () => profile("bhagwat_tech") } as Response);
+  show(`/u/${userId}`);
+  await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent("/u/bhagwat_tech"));
 });
 
 test("does not redirect when loading a profile fails", async () => {

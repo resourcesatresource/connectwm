@@ -18,11 +18,7 @@ export function normalizeApiBaseUrl(rawUrl) {
 }
 
 export function profileIdentifier(userId, username) {
-  if (
-    !username ||
-    /^[a-f\d]{24}$/i.test(username) ||
-    new TextEncoder().encode(username).length === 12
-  ) {
+  if (!username || /^[a-f\d]{24}$/i.test(username)) {
     return userId;
   }
   return username;

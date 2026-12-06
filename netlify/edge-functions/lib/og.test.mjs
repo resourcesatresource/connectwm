@@ -57,7 +57,7 @@ test("buildProfileMeta falls back to userId and default logo when username/avata
       bio: "",
       userId: {
         _id: "507f1f77bcf86cd799439011",
-        username: "abcdefghijkl",
+        username: "507f1f77bcf86cd799439099",
         profileImage: null,
       },
     },
@@ -69,6 +69,24 @@ test("buildProfileMeta falls back to userId and default logo when username/avata
   assert.equal(meta.url, "https://connectwm.netlify.app/u/507f1f77bcf86cd799439011");
   assert.equal(meta.imageUrl, "https://connectwm.netlify.app/icons/favicon.jpg");
   assert.equal(meta.isFallbackImage, true);
+});
+
+test("buildProfileMeta uses 12-character usernames in canonical profile URLs", () => {
+  const meta = buildProfileMeta(
+    {
+      _id: "c1",
+      name: "Bhagwat Mishra",
+      bio: "",
+      userId: {
+        _id: "66a6754a2c8d524ad94f4c73",
+        username: "bhagwat_tech",
+        profileImage: null,
+      },
+    },
+    { origin: "https://connectwm.netlify.app" },
+  );
+
+  assert.equal(meta.url, "https://connectwm.netlify.app/u/bhagwat_tech");
 });
 
 test("injectMetaIntoHtml replaces both multiline and CRA-minified meta tags with escaped content", () => {

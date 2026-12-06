@@ -1,6 +1,6 @@
-// Customer lookup treats ObjectId-shaped values as IDs before usernames.
+// Customer lookup treats 24-hex ObjectId values as IDs before usernames.
 export function profileIdentifier(userId: string, username?: string): string {
-  if (!username || /^[a-f\d]{24}$/i.test(username) || new TextEncoder().encode(username).length === 12) {
+  if (!username || /^[a-f\d]{24}$/i.test(username)) {
     return userId;
   }
   return username;
