@@ -205,7 +205,7 @@ const Dashboard: React.FC = () => {
                     : "Management Dashboard"}
                 </h1>
                 <Badge variant="secondary" className="rounded-full px-3">
-                  Admin
+                  {user?.role === "superUser" ? "Super user" : user?.role === "admin" ? "Admin" : user?.role === "user" ? "User" : "Access not verified"}
                 </Badge>
               </div>
               <p className="text-muted-foreground">
