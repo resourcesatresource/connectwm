@@ -24,6 +24,10 @@ export const createApiConfig = (baseUrl?: string) => {
       CUSTOMERS: `${normalizedBase}/customers`,
       USERS: `${normalizedBase}/users`,
       AUTH: `${normalizedBase}/auth`,
+      VERIFY_TOKEN: `${normalizedBase}/auth/verify-token`,
+      REQUEST_RESET_PASSWORD: `${normalizedBase}/auth/request-reset-password`,
+      RESET_PASSWORD: `${normalizedBase}/auth/reset-password`,
+      CHANGE_PASSWORD: `${normalizedBase}/users/change-password`,
       ME: `${normalizedBase}/users/me`,
     },
   };

@@ -1,8 +1,10 @@
 import {
   validateBio,
+  validateConfirmPassword,
   validateConnectionName,
   validateConnectionUrl,
   validateEmail,
+  validateNewPassword,
   validateProfileName,
   validateRegisterPassword,
   validateRequiredTrimmed,
@@ -28,6 +30,27 @@ describe("validation helpers", () => {
       "Password must be at least 8 characters."
     );
     expect(validateRegisterPassword("  12345678  ")).toBeUndefined();
+  });
+
+  test("validateNewPassword enforces 8 trimmed chars and optional difference from current", () => {
+    expect(validateNewPassword("   ")).toBe("New password is required.");
+    expect(validateNewPassword("1234567")).toBe(
+      "New password must be at least 8 characters."
+    );
+    expect(validateNewPassword("  samepass1  ", "samepass1")).toBe(
+      "New password must be different from your current password."
+    );
+    expect(validateNewPassword("  newpass12  ", "oldpass12")).toBeUndefined();
+  });
+
+  test("validateConfirmPassword requires a matching trimmed password", () => {
+    expect(validateConfirmPassword("newpass12", "   ")).toBe(
+      "Please confirm your new password."
+    );
+    expect(validateConfirmPassword("newpass12", "different")).toBe(
+      "Passwords do not match."
+    );
+    expect(validateConfirmPassword("  newpass12 ", " newpass12  ")).toBeUndefined();
   });
 
   test("validateProfileName enforces TRIM_REGEX compatibility", () => {

@@ -21,7 +21,7 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
 
     setIsLoading(true);
     try {
-      const response = await fetch(`${API.BE.AUTH}/verify-token`, {
+      const response = await fetch(API.BE.VERIFY_TOKEN, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
