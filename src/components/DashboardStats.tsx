@@ -185,7 +185,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = ({ connections }) => {
             Activity Heatmap
           </CardTitle>
           <CardDescription>
-            Last 52 weeks based on connection creates and updates.
+            Based on creation and most recent update dates for links currently on your profile. Earlier edits and deleted links are not included.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
@@ -251,7 +251,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = ({ connections }) => {
 
           <div className="flex items-center justify-between border-t border-border/40 pt-4">
             <div className="text-[11px] text-muted-foreground">
-              Total activity recorded:{" "}
+              Displayed dates:{" "}
               <span className="font-semibold text-foreground">
                 {Array.from(activityByDay.values()).reduce((a, b) => a + b, 0)}
               </span>

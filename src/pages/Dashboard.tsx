@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useMemo } from "react";
 import {
   PlusSignIcon,
   RefreshIcon,
@@ -6,9 +6,11 @@ import {
 
 import { HugeiconsIcon } from "@hugeicons/react";
 
+import { Link } from "react-router-dom";
 import Header from "../components/layout/Header";
 import DashboardCard from "../components/DashboardCard";
 import DashboardStats from "../components/DashboardStats";
+import { filterAndSortLinks, iconUpdatePayload } from "../utils/dashboardLinks";
 import ShareProfileCard from "../components/ShareProfileCard";
 import AddLinkDrawer from "../components/AddLinkDrawer";
 import EditLinkDrawer from "../components/EditLinkDrawer";
@@ -48,6 +50,8 @@ const Dashboard: React.FC = () => {
   const { userProfile: user } = useProfile();
   const [connections, setConnections] = useState<Connection[]>([]);
   const [bio, setBio] = useState("");
+  const [sortBy, setSortBy] = useState("original");
+  const [search, setSearch] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isAddDrawerOpen, setIsAddDrawerOpen] = useState(false);
@@ -85,7 +89,8 @@ const Dashboard: React.FC = () => {
   }, [user?._id]);
 
   const handleIconChange = async (connectionId: string, iconName: string) => {
-    if (!token) return;
+    const connection = connections.find((item) => item._id === connectionId);
+    if (!token || !connection) return;
     try {
       const response = await fetch(
         `${API.BE.CUSTOMERS}/connections/${connectionId}`,
@@ -95,7 +100,7 @@ const Dashboard: React.FC = () => {
             "Content-Type": "application/json",
             "x-auth-token": token,
           },
-          body: JSON.stringify({ iconName: iconName }),
+          body: JSON.stringify(iconUpdatePayload(connection, iconName)),
         },
       );
 
@@ -104,11 +109,7 @@ const Dashboard: React.FC = () => {
         throw new Error(errorData.message || "Failed to update icon.");
       }
 
-      setConnections((prev) =>
-        prev.map((c) =>
-          c._id === connectionId ? { ...c, iconName } : c,
-        ),
-      );
+      await fetchDashboardData();
       toast.success("Icon updated!");
     } catch (err) {
       toast.error("Failed to update icon", {
@@ -160,6 +161,12 @@ const Dashboard: React.FC = () => {
   useEffect(() => {
     fetchDashboardData();
   }, [user?._id, fetchDashboardData]);
+
+  const displayedConnections = useMemo(() => {
+    return filterAndSortLinks(connections, search, sortBy);
+  }, [connections, search, sortBy]);
+  const missingProfile = user ? [!user.username && "username", !user.profileImage && "profile image", !bio.trim() && "bio"].filter(Boolean) : [];
+  const missingDescriptions = connections.filter((connection) => !connection.description?.trim()).length;
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-background px-4 py-6 sm:px-6 lg:px-8">
@@ -243,6 +250,17 @@ const Dashboard: React.FC = () => {
             </div>
           </header>
 
+          {!isLoading && !error && user && (missingProfile.length > 0 || missingDescriptions > 0) && (
+            <Card className="border-border/70 bg-card/80"><CardContent className="space-y-2 p-5">
+              <h2 className="font-semibold">Complete your profile</h2>
+              {missingProfile.length > 0 && <p className="text-sm text-muted-foreground">Add a {missingProfile.join(", ")} to help visitors get to know you. <Link className="text-primary underline" to="/my-profile">Edit your profile</Link></p>}
+              {missingDescriptions > 0 && <p className="text-sm text-muted-foreground">{missingDescriptions} {missingDescriptions === 1 ? "link could" : "links could"} use a description. Use Edit on a link to add one.</p>}
+            </CardContent></Card>
+          )}
+          {!isLoading && !error && connections.length > 0 && <div className="flex flex-wrap gap-4">
+            <div><label htmlFor="link-search" className="mb-1 block text-sm font-medium">Search links</label><input id="link-search" type="search" className="h-10 rounded-md border border-input bg-background px-3" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name, URL or description" /></div>
+            <div><label htmlFor="link-sort" className="mb-1 block text-sm font-medium">Sort links</label><select id="link-sort" className="h-10 rounded-md border border-input bg-background px-3" value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option value="original">Original order</option><option value="name">Name</option><option value="created">Recently added</option><option value="updated">Recently updated</option></select></div>
+          </div>}
           <section className="flex-1">
             {isLoading ? (
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -283,9 +301,11 @@ const Dashboard: React.FC = () => {
                   </Button>
                 </AlertDescription>
               </Alert>
+            ) : connections.length > 0 && displayedConnections.length === 0 ? (
+              <p role="status">No links match your search.</p>
             ) : connections.length > 0 ? (
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {connections.map((connection) => (
+                {displayedConnections.map((connection) => (
                   <DashboardCard
                     key={connection._id}
                     platform={{
@@ -293,6 +313,7 @@ const Dashboard: React.FC = () => {
                       username: connection.description,
                       url: connection.url,
                       iconName: connection.iconName,
+                      createdAt: connection.createdAt,
                       updatedAt: connection.updatedAt,
                     }}
                     onEdit={() => setConnectionToEdit(connection)}
@@ -348,11 +369,7 @@ const Dashboard: React.FC = () => {
       <EditLinkDrawer
         connection={connectionToEdit}
         onClose={() => setConnectionToEdit(null)}
-        onSuccess={(updated) =>
-          setConnections((prev) =>
-            prev.map((c) => (c._id === updated._id ? updated : c)),
-          )
-        }
+        onSuccess={() => { fetchDashboardData(); }}
       />
 
       <AlertDialog
