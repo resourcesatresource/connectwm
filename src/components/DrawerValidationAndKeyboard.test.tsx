@@ -130,6 +130,8 @@ describe("Drawer form validation and mobile keyboard layout", () => {
     expect(JSON.parse(String(requestInit.body))).toEqual({
       name: "Portfolio Site",
       url: "https://github.com/sam",
+      description: "",
+      iconName: "",
     });
     expect(onSuccess).toHaveBeenCalledWith(
       expect.objectContaining({

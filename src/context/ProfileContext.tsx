@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode, useCa
 import { API } from "../configs";
 import { User } from "../types";
 import { useAuth } from "./AuthContext";
+import { toast } from "sonner";
 
 interface ProfileContextType {
   userProfile: User | null;
@@ -31,6 +32,7 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
       });
 
       if (response.status === 401) {
+        toast.error("Your session has expired or is no longer valid. Please sign in again.");
         logout();
         return;
       }

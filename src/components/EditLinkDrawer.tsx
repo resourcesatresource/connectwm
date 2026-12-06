@@ -113,8 +113,8 @@ const EditLinkDrawer: React.FC<EditLinkDrawerProps> = ({
           body: JSON.stringify({
             name: trimmedName,
             url: trimmedUrl,
-            ...(trimmedDescription && { description: trimmedDescription }),
-            ...(trimmedIconName && { iconName: trimmedIconName }),
+            description: trimmedDescription,
+            iconName: trimmedIconName,
           }),
         }
       );
