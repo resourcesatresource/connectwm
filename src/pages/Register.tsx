@@ -28,6 +28,11 @@ import {
   FieldLabel,
 } from "../components/ui/field";
 import { Input } from "../components/ui/input";
+import {
+  validateEmail,
+  validateProfileName,
+  validateRegisterPassword,
+} from "../utils/validation";
 
 type SignupValues = {
   name: string;
@@ -59,20 +64,19 @@ function Register() {
   const validateForm = () => {
     const nextErrors: SignupErrors = {};
 
-    if (!values.name.trim()) {
+    const nameError = validateProfileName(values.name);
+    if (nameError) {
       nextErrors.name = "Name is required.";
     }
 
-    if (!values.email.trim()) {
-      nextErrors.email = "Email is required.";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
-      nextErrors.email = "Enter a valid email address.";
+    const emailError = validateEmail(values.email);
+    if (emailError) {
+      nextErrors.email = emailError;
     }
 
-    if (!values.password) {
-      nextErrors.password = "Password is required.";
-    } else if (values.password.length < 8) {
-      nextErrors.password = "Password must be at least 8 characters.";
+    const passwordError = validateRegisterPassword(values.password);
+    if (passwordError) {
+      nextErrors.password = passwordError;
     }
 
     setErrors(nextErrors);
@@ -111,7 +115,11 @@ function Register() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(values),
+        body: JSON.stringify({
+          name: values.name.trim(),
+          email: values.email.trim(),
+          password: values.password.trim(),
+        }),
       });
 
       const responseData = await response.json().catch(() => null);
@@ -217,7 +225,7 @@ function Register() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <form className="flex flex-col gap-6" onSubmit={handleSubmit}>
+              <form className="flex flex-col gap-6" onSubmit={handleSubmit} noValidate>
                 <FieldGroup>
                   <Field data-invalid={!!errors.name}>
                     <FieldLabel htmlFor="name">Full name</FieldLabel>

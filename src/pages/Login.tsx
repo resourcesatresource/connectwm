@@ -24,6 +24,10 @@ import {
   FieldLabel,
 } from "../components/ui/field";
 import { Input } from "../components/ui/input";
+import {
+  validateEmail,
+  validateRequiredTrimmed,
+} from "../utils/validation";
 
 type LoginValues = {
   email: string;
@@ -68,12 +72,17 @@ function Login() {
 
     const nextErrors: LoginErrors = {};
 
-    if (!values.email.trim()) {
-      nextErrors.email = "Email is required.";
+    const emailError = validateEmail(values.email);
+    if (emailError) {
+      nextErrors.email = emailError;
     }
 
-    if (!values.password.trim()) {
-      nextErrors.password = "Password is required.";
+    const passwordError = validateRequiredTrimmed(
+      values.password,
+      "Password is required."
+    );
+    if (passwordError) {
+      nextErrors.password = passwordError;
     }
 
     setErrors(nextErrors);
@@ -90,7 +99,10 @@ function Login() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(values),
+        body: JSON.stringify({
+          email: values.email.trim(),
+          password: values.password.trim(),
+        }),
       });
 
       const responseData = await response.json().catch(() => null);
@@ -163,7 +175,7 @@ function Login() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <form className="flex flex-col gap-6" onSubmit={handleSubmit}>
+              <form className="flex flex-col gap-6" onSubmit={handleSubmit} noValidate>
                 <FieldGroup>
                   <Field data-invalid={!!errors.email}>
                     <FieldLabel htmlFor="email">Email address</FieldLabel>

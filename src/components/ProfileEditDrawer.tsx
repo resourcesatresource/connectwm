@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import {
   Drawer,
+  DrawerBody,
   DrawerContent,
   DrawerDescription,
   DrawerFooter,
@@ -23,6 +24,10 @@ import {
 import { useAuth } from "../context/AuthContext";
 import { useProfile } from "../context/ProfileContext";
 import { API } from "../configs";
+import {
+  validateProfileName,
+  validateUsername,
+} from "../utils/validation";
 import AvatarUpload from "./AvatarUpload";
 
 interface ProfileEditDrawerProps {
@@ -45,25 +50,28 @@ const ProfileEditDrawer: React.FC<ProfileEditDrawerProps> = ({ isOpen, onClose }
   const [errors, setErrors] = useState<ProfileErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const profileName = userProfile?.name;
+  const profileUsername = userProfile?.username || "";
+
   useEffect(() => {
-    if (isOpen && userProfile) {
-      setName(userProfile.name);
-      setUsername(userProfile.username || "");
+    if (isOpen && profileName !== undefined) {
+      setName(profileName);
+      setUsername(profileUsername);
       setErrors({});
     }
-  }, [isOpen, userProfile]);
+  }, [isOpen, profileName, profileUsername]);
 
   const validateForm = () => {
     const nextErrors: ProfileErrors = {};
 
-    if (!name.trim()) {
-      nextErrors.name = "Display name is required.";
+    const nameError = validateProfileName(name);
+    if (nameError) {
+      nextErrors.name = nameError;
     }
 
-    if (!username.trim()) {
-      nextErrors.username = "Username is required.";
-    } else if (!/^[a-zA-Z0-9_]+$/.test(username)) {
-      nextErrors.username = "Username can only contain letters, numbers, and underscores.";
+    const usernameError = validateUsername(username);
+    if (usernameError) {
+      nextErrors.username = usernameError;
     }
 
     setErrors(nextErrors);
@@ -92,6 +100,9 @@ const ProfileEditDrawer: React.FC<ProfileEditDrawerProps> = ({ isOpen, onClose }
       return;
     }
 
+    const trimmedName = name.trim();
+    const trimmedUsername = username.trim();
+
     setIsSubmitting(true);
     try {
       const response = await fetch(`${API.BE.USERS}/me`, {
@@ -100,17 +111,23 @@ const ProfileEditDrawer: React.FC<ProfileEditDrawerProps> = ({ isOpen, onClose }
           "Content-Type": "application/json",
           "x-auth-token": token,
         },
-        body: JSON.stringify({ name, username }),
+        body: JSON.stringify({
+          name: trimmedName,
+          username: trimmedUsername,
+        }),
       });
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
-        
-        if (errorData.message && errorData.message.toLowerCase().includes("username")) {
+
+        if (
+          errorData.message &&
+          errorData.message.toLowerCase().includes("username")
+        ) {
           setErrors({ username: errorData.message });
           return;
         }
-        
+
         throw new Error(errorData.message || "Failed to update profile.");
       }
 
@@ -127,9 +144,9 @@ const ProfileEditDrawer: React.FC<ProfileEditDrawerProps> = ({ isOpen, onClose }
   };
 
   return (
-    <Drawer open={isOpen} onOpenChange={onClose}>
+    <Drawer open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DrawerContent className="mx-auto max-w-lg rounded-t-[2.5rem] border-border/70 bg-background">
-        <div className="flex max-h-[85vh] flex-col overflow-y-auto px-6 py-4 scrollbar-none">
+        <DrawerBody className="px-6 py-4 scrollbar-none">
           <DrawerHeader className="px-0 pb-2">
             <div className="mx-auto mb-4">
               <AvatarUpload
@@ -139,16 +156,25 @@ const ProfileEditDrawer: React.FC<ProfileEditDrawerProps> = ({ isOpen, onClose }
                 fallbackClassName="bg-primary text-2xl font-bold text-primary-foreground"
               />
             </div>
-            <DrawerTitle className="text-center text-2xl font-bold">Edit Profile</DrawerTitle>
+            <DrawerTitle className="text-center text-2xl font-bold">
+              Edit Profile
+            </DrawerTitle>
             <DrawerDescription className="text-center text-base">
               Update your display name and choose a unique username.
             </DrawerDescription>
           </DrawerHeader>
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-6 py-4">
+          <form
+            onSubmit={handleSubmit}
+            className="flex flex-col gap-6 py-4"
+            noValidate
+          >
             <FieldGroup className="flex flex-col gap-6">
               <Field data-invalid={!!errors.name}>
-                <FieldLabel className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                <FieldLabel
+                  htmlFor="profile-edit-name"
+                  className="text-sm font-semibold uppercase tracking-wider text-muted-foreground"
+                >
                   Display Name
                 </FieldLabel>
                 <div className="relative mt-2">
@@ -156,9 +182,15 @@ const ProfileEditDrawer: React.FC<ProfileEditDrawerProps> = ({ isOpen, onClose }
                     <HugeiconsIcon icon={Edit01Icon} size={18} strokeWidth={2} />
                   </div>
                   <Input
-                    id="name"
+                    id="profile-edit-name"
                     value={name}
                     onChange={handleNameChange}
+                    onBlur={() =>
+                      setErrors((prev) => ({
+                        ...prev,
+                        name: validateProfileName(name),
+                      }))
+                    }
                     placeholder="Enter your name"
                     className="h-12 rounded-2xl border-border/70 bg-muted/30 pl-11 text-base focus:ring-primary/20"
                     aria-invalid={!!errors.name}
@@ -168,7 +200,10 @@ const ProfileEditDrawer: React.FC<ProfileEditDrawerProps> = ({ isOpen, onClose }
               </Field>
 
               <Field data-invalid={!!errors.username}>
-                <FieldLabel className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                <FieldLabel
+                  htmlFor="profile-edit-username"
+                  className="text-sm font-semibold uppercase tracking-wider text-muted-foreground"
+                >
                   Username
                 </FieldLabel>
                 <div className="relative mt-2">
@@ -176,9 +211,15 @@ const ProfileEditDrawer: React.FC<ProfileEditDrawerProps> = ({ isOpen, onClose }
                     <HugeiconsIcon icon={AtIcon} size={18} strokeWidth={2} />
                   </div>
                   <Input
-                    id="username"
+                    id="profile-edit-username"
                     value={username}
                     onChange={handleUsernameChange}
+                    onBlur={() =>
+                      setErrors((prev) => ({
+                        ...prev,
+                        username: validateUsername(username),
+                      }))
+                    }
                     placeholder="Choose a username"
                     className="h-12 rounded-2xl border-border/70 bg-muted/30 pl-11 text-base focus:ring-primary/20"
                     aria-invalid={!!errors.username}
@@ -188,7 +229,7 @@ const ProfileEditDrawer: React.FC<ProfileEditDrawerProps> = ({ isOpen, onClose }
                   <FieldError>{errors.username}</FieldError>
                 ) : (
                   <FieldDescription className="mt-2 text-xs text-muted-foreground">
-                    This is your unique handle (e.g., @{username || "username"}). Your public profile link uses this username.
+                    This is your unique handle (e.g., @{username.trim() || "username"}). Your public profile link uses this username.
                   </FieldDescription>
                 )}
               </Field>
@@ -214,7 +255,7 @@ const ProfileEditDrawer: React.FC<ProfileEditDrawerProps> = ({ isOpen, onClose }
               </Button>
             </DrawerFooter>
           </form>
-        </div>
+        </DrawerBody>
       </DrawerContent>
     </Drawer>
   );

@@ -5,15 +5,42 @@ import { Drawer as DrawerPrimitive } from "vaul";
 
 import { cn } from "../../lib/utils";
 
+const DrawerOpenContext = React.createContext(false);
+
 const Drawer = ({
   shouldScaleBackground = true,
+  repositionInputs = false,
+  open,
+  defaultOpen = false,
+  onOpenChange,
   ...props
-}: React.ComponentProps<typeof DrawerPrimitive.Root>) => (
-  <DrawerPrimitive.Root
-    shouldScaleBackground={shouldScaleBackground}
-    {...props}
-  />
-);
+}: React.ComponentProps<typeof DrawerPrimitive.Root>) => {
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
+  const isOpen = open !== undefined ? open : uncontrolledOpen;
+
+  const handleOpenChange = React.useCallback(
+    (nextOpen: boolean) => {
+      if (open === undefined) {
+        setUncontrolledOpen(nextOpen);
+      }
+      onOpenChange?.(nextOpen);
+    },
+    [onOpenChange, open]
+  );
+
+  return (
+    <DrawerOpenContext.Provider value={isOpen}>
+      <DrawerPrimitive.Root
+        shouldScaleBackground={shouldScaleBackground}
+        repositionInputs={repositionInputs}
+        open={open}
+        defaultOpen={defaultOpen}
+        onOpenChange={handleOpenChange}
+        {...props}
+      />
+    </DrawerOpenContext.Provider>
+  );
+};
 Drawer.displayName = "Drawer";
 
 const DrawerTrigger = DrawerPrimitive.Trigger;
@@ -34,27 +61,145 @@ const DrawerOverlay = React.forwardRef<
 ));
 DrawerOverlay.displayName = DrawerPrimitive.Overlay.displayName;
 
+function useVisualViewportSheetStyle(isOpen: boolean): React.CSSProperties {
+  const [sheetStyle, setSheetStyle] = React.useState<React.CSSProperties>({});
+
+  React.useEffect(() => {
+    if (!isOpen || typeof window === "undefined") {
+      setSheetStyle({});
+      return;
+    }
+
+    const vv = window.visualViewport;
+    if (!vv) {
+      setSheetStyle({});
+      return;
+    }
+
+    const updateViewportBounds = () => {
+      const keyboardOffset = Math.max(
+        0,
+        Math.round(window.innerHeight - (vv.height + vv.offsetTop))
+      );
+      const availableHeight = Math.max(240, Math.floor(vv.height - 16));
+
+      setSheetStyle((prev) => {
+        const nextMaxHeight = `${availableHeight}px`;
+        const nextBottom = keyboardOffset > 0 ? `${keyboardOffset}px` : undefined;
+        if (prev.maxHeight === nextMaxHeight && prev.bottom === nextBottom) {
+          return prev;
+        }
+        return {
+          maxHeight: nextMaxHeight,
+          ...(nextBottom ? { bottom: nextBottom } : {}),
+        };
+      });
+    };
+
+    updateViewportBounds();
+    vv.addEventListener("resize", updateViewportBounds);
+    vv.addEventListener("scroll", updateViewportBounds);
+    window.addEventListener("resize", updateViewportBounds);
+
+    return () => {
+      vv.removeEventListener("resize", updateViewportBounds);
+      vv.removeEventListener("scroll", updateViewportBounds);
+      window.removeEventListener("resize", updateViewportBounds);
+    };
+  }, [isOpen]);
+
+  return sheetStyle;
+}
+
+function isFocusableInput(target: EventTarget | null): target is HTMLElement {
+  return (
+    target instanceof HTMLInputElement ||
+    target instanceof HTMLTextAreaElement ||
+    target instanceof HTMLSelectElement
+  );
+}
+
 const DrawerContent = React.forwardRef<
   React.ElementRef<typeof DrawerPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content>
->(({ className, children, ...props }, ref) => (
-  <DrawerPortal>
-    <DrawerOverlay />
-    <DrawerPrimitive.Content
-      ref={ref}
-      className={cn(
-        "fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto flex-col rounded-t-[2.5rem] border bg-background",
-        className
-      )}
-      {...props}
-    >
+>(({ className, children, style, onFocusCapture, ...props }, ref) => {
+  const isOpen = React.useContext(DrawerOpenContext);
+  const viewportStyle = useVisualViewportSheetStyle(isOpen);
+  const scrollTimerRef = React.useRef<number | null>(null);
 
-      <div className="mx-auto mt-4 h-2 w-[100px] rounded-full bg-muted" />
-      {children}
-    </DrawerPrimitive.Content>
-  </DrawerPortal>
-));
+  React.useEffect(() => {
+    return () => {
+      if (scrollTimerRef.current !== null) {
+        window.clearTimeout(scrollTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleFocusCapture = (event: React.FocusEvent<HTMLDivElement>) => {
+    onFocusCapture?.(event);
+    if (!isFocusableInput(event.target)) {
+      return;
+    }
+
+    const target = event.target;
+    const scrollIntoSheetView = () => {
+      if (typeof target.scrollIntoView === "function") {
+        target.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }
+    };
+
+    window.requestAnimationFrame(scrollIntoSheetView);
+
+    if (typeof window !== "undefined" && window.visualViewport) {
+      window.visualViewport.addEventListener("resize", scrollIntoSheetView, {
+        once: true,
+      });
+    }
+
+    if (scrollTimerRef.current !== null) {
+      window.clearTimeout(scrollTimerRef.current);
+    }
+    scrollTimerRef.current = window.setTimeout(scrollIntoSheetView, 250);
+  };
+
+  return (
+    <DrawerPortal>
+      <DrawerOverlay />
+      <DrawerPrimitive.Content
+        ref={ref}
+        onFocusCapture={handleFocusCapture}
+        style={{
+          ...viewportStyle,
+          ...style,
+        }}
+        className={cn(
+          "fixed inset-x-0 bottom-0 z-50 flex h-auto max-h-[90dvh] flex-col overflow-hidden rounded-t-[2.5rem] border bg-background",
+          className
+        )}
+        {...props}
+      >
+        <DrawerPrimitive.Handle className="mx-auto mt-4 h-2 w-[100px] shrink-0 rounded-full bg-muted" />
+        {children}
+      </DrawerPrimitive.Content>
+    </DrawerPortal>
+  );
+});
 DrawerContent.displayName = "DrawerContent";
+
+const DrawerBody = ({
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLDivElement>) => (
+  <div
+    data-vaul-no-drag=""
+    className={cn(
+      "min-h-0 flex-1 overflow-y-auto overscroll-contain",
+      className
+    )}
+    {...props}
+  />
+);
+DrawerBody.displayName = "DrawerBody";
 
 const DrawerHeader = ({
   className,
@@ -107,6 +252,7 @@ DrawerDescription.displayName = DrawerPrimitive.Description.displayName;
 
 export {
   Drawer,
+  DrawerBody,
   DrawerPortal,
   DrawerOverlay,
   DrawerTrigger,
