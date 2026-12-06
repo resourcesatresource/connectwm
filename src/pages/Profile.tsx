@@ -14,6 +14,8 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 
 import { profileIdentifier, profilePath } from "../utils/profileUrl";
+import { buildProfileSharePayload, formatProfileTitle } from "../utils/shareMeta";
+import { toast } from "sonner";
 import CardList from "../components/CardList";
 import { API } from "../configs";
 import { Connection, CustomerDetails } from "../types";
@@ -116,6 +118,14 @@ function Profile() {
     // Fetch when the requested profile changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paramId]);
+
+  useEffect(() => {
+    if (!customer) return;
+    document.title = formatProfileTitle(customer.name, customer.bio);
+    return () => {
+      document.title = "ConnectWM | Connect With Me";
+    };
+  }, [customer]);
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-background px-4 py-6 sm:px-6 lg:px-8">
@@ -340,12 +350,32 @@ function Profile() {
             <span className="text-[10px] font-medium">Refresh</span>
           </button>
           <button
-            onClick={() => {
-              const url = window.location.href;
+            onClick={async () => {
+              const canonicalUserId = customer?.userId?._id;
+              const url = canonicalUserId
+                ? `${window.location.origin}${profilePath(canonicalUserId, customer?.userId?.username)}`
+                : window.location.href;
               if (navigator.share) {
-                navigator.share({ title: customer?.name || "Profile", url });
+                try {
+                  await navigator.share(
+                    buildProfileSharePayload({
+                      name: customer?.name,
+                      bio: customer?.bio,
+                      url,
+                    }),
+                  );
+                } catch (err) {
+                  if ((err as Error).name !== "AbortError") {
+                    toast.error("Sharing failed");
+                  }
+                }
               } else {
-                navigator.clipboard.writeText(url);
+                try {
+                  await navigator.clipboard.writeText(url);
+                  toast.success("Link copied to clipboard!");
+                } catch {
+                  toast.error("Failed to copy link");
+                }
               }
             }}
             className="flex flex-col items-center gap-0.5 rounded-full px-5 py-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
