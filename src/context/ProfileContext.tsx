@@ -13,13 +13,14 @@ const ProfileContext = createContext<ProfileContextType | undefined>(undefined);
 
 export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { token, user: authUser, isAuthenticated, logout } = useAuth();
-  const [userProfile, setUserProfile] = useState<User | null>(authUser);
+  const [userProfile, setUserProfile] = useState<User | null>(authUser ? { ...authUser, role: undefined } : null);
   const [isLoading, setIsLoading] = useState(false);
 
   const refreshProfile = useCallback(async () => {
     if (!token) return;
 
     setIsLoading(true);
+    setUserProfile(prev => prev ? { ...prev, role: undefined } : null);
     try {
       const response = await fetch(API.BE.VERIFY_TOKEN, {
         method: "POST",
@@ -53,7 +54,7 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
 
   // Sync with AuthContext user when login/logout happens
   useEffect(() => {
-    setUserProfile(authUser);
+    setUserProfile(authUser ? { ...authUser, role: undefined } : null);
   }, [authUser]);
 
   // Initial fetch on mount if authenticated
@@ -61,6 +62,13 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
     if (isAuthenticated) {
       refreshProfile();
     }
+  }, [isAuthenticated, refreshProfile]);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const refresh = () => { refreshProfile(); };
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
   }, [isAuthenticated, refreshProfile]);
 
   return (

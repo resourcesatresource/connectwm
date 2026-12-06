@@ -127,11 +127,9 @@ const MyProfile: React.FC = () => {
                       <h2 className="text-2xl font-bold text-foreground sm:text-3xl">
                         {user.name}
                       </h2>
-                      {user.isAdmin && (
-                        <Badge className="rounded-full bg-primary/10 text-primary hover:bg-primary/20">
-                          Admin
-                        </Badge>
-                      )}
+                      <Badge className="rounded-full bg-primary/10 text-primary hover:bg-primary/20">
+                        {user.role === "superUser" ? "Super user" : user.role === "admin" ? "Admin" : user.role === "user" ? "User" : "Access not verified"}
+                      </Badge>
                     </div>
                     <div className="flex items-center gap-1 text-muted-foreground">
                       <HugeiconsIcon icon={AtIcon} size={16} />
@@ -170,6 +168,7 @@ const MyProfile: React.FC = () => {
                 </div>
               </div>
 
+              <div><h3 className="font-semibold">Your access</h3><p>You can manage your own profile and links. User and administrator management is available to the super user in Movies Genres.</p></div>
               <Separator className="bg-border/40" />
 
               <div className="flex flex-col gap-4">
