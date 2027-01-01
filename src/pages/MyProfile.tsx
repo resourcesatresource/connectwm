@@ -13,8 +13,6 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 
 import Header from "../components/layout/Header";
-import {EmailFlow} from "../EmailFlow";
-import {useAuth} from "../context/AuthContext";
 import { useProfile } from "../context/ProfileContext";
 import { Card, CardContent, CardHeader } from "../components/ui/card";
 import { Badge } from "../components/ui/badge";
@@ -22,6 +20,7 @@ import { Button } from "../components/ui/button";
 import { Separator } from "../components/ui/separator";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../components/ui/tooltip";
 import ProfileEditDrawer from "../components/ProfileEditDrawer";
+import ChangeEmailDrawer from "../components/ChangeEmailDrawer";
 import ChangePasswordDrawer from "../components/ChangePasswordDrawer";
 import AvatarUpload from "../components/AvatarUpload";
 import ProfileBioEditor from "../components/ProfileBioEditor";
@@ -78,9 +77,9 @@ function CopyField({ label, value, icon, mono = false }: { label: string; value:
 }
 
 const MyProfile: React.FC = () => {
-  const {token,login}=useAuth();
   const { userProfile: user, isLoading } = useProfile();
   const [isEditOpen, setIsEditOpen] = React.useState(false);
+  const [isChangeEmailOpen, setIsChangeEmailOpen] = React.useState(false);
   const [isChangePasswordOpen, setIsChangePasswordOpen] = React.useState(false);
 
   if (isLoading && !user) {
@@ -171,7 +170,6 @@ const MyProfile: React.FC = () => {
                 </div>
               </div>
 
-              <details className="email-help"><summary>Change email</summary><EmailFlow purpose="account" token={token||undefined} done={login}/></details>
               <div><h3 className="font-semibold">Your access</h3><p>You can manage your own profile and links. User and administrator management is available to the super user in Movies Genres.</p></div>
               <Separator className="bg-border/40" />
 
@@ -179,6 +177,25 @@ const MyProfile: React.FC = () => {
                 <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
                   Security & Privacy
                 </h3>
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-sm text-muted-foreground">
+                    Update your email address by verifying a code sent to the new inbox.
+                  </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-fit shrink-0 rounded-2xl border-border/70"
+                    onClick={() => setIsChangeEmailOpen(true)}
+                  >
+                    <HugeiconsIcon
+                      icon={Mail01Icon}
+                      data-icon="inline-start"
+                      size={16}
+                    />
+                    Change Email
+                  </Button>
+                </div>
+                <Separator className="bg-border/40" />
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <p className="text-sm text-muted-foreground">
                     Your account is secured with standard encryption. Update your password regularly to keep your account safe.
@@ -206,6 +223,12 @@ const MyProfile: React.FC = () => {
       <ProfileEditDrawer 
         isOpen={isEditOpen} 
         onClose={() => setIsEditOpen(false)} 
+      />
+
+      <ChangeEmailDrawer
+        isOpen={isChangeEmailOpen}
+        currentEmail={user.email}
+        onClose={() => setIsChangeEmailOpen(false)}
       />
 
       <ChangePasswordDrawer
