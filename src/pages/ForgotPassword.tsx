@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import Header from "../components/layout/Header";
 import { Alert, AlertDescription, AlertTitle } from "../components/ui/alert";
 import { Badge } from "../components/ui/badge";
+import {Recovery} from "../EmailFlow";
 import { Button } from "../components/ui/button";
 import {
   Card,
@@ -154,7 +155,7 @@ function ForgotPassword() {
               <CardTitle>Forgot Password</CardTitle>
               <CardDescription>
                 {submittedEmail
-                  ? "Your password reset instructions are on the way."
+                  ? "Only verified addresses receive a reset link."
                   : "We will email you a link to reset your password."}
               </CardDescription>
             </CardHeader>
@@ -164,7 +165,7 @@ function ForgotPassword() {
                   <Alert>
                     <AlertTitle>Check your inbox</AlertTitle>
                     <AlertDescription>
-                      We sent a password reset link to{" "}
+                      If verified, a reset link will be sent to{" "}
                       <span className="font-medium text-foreground">
                         {submittedEmail}
                       </span>
@@ -240,7 +241,7 @@ function ForgotPassword() {
                   </CardFooter>
                 </form>
               )}
-            </CardContent>
+            <Recovery/></CardContent>
           </Card>
         </section>
       </div>

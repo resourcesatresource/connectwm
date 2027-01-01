@@ -1,0 +1,62 @@
+.email-flow {
+  max-width: 28rem;
+  margin: 1rem auto;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.email-flow fieldset {
+  display: grid;
+  gap: 0.9rem;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+}
+.email-flow label,
+.email-help summary {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.email-flow input,
+.email-flow button {
+  display: block;
+  width: 100%;
+  border: 1px solid currentColor;
+  border-radius: 0.65rem;
+  padding: 0.65rem 0.9rem;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+}
+.email-flow input {
+  margin-top: 0.35rem;
+  font-weight: 400;
+}
+.email-flow button[type="submit"] {
+  background: #2554ba;
+  color: white;
+  border-color: #2554ba;
+  font-weight: 600;
+}
+.email-flow button:disabled {
+  opacity: 0.6;
+}
+.email-flow [role="alert"] {
+  border-left: 3px solid #e98536;
+  padding-left: 0.75rem;
+}
+.email-help summary {
+  cursor: pointer;
+  margin: 1rem 0;
+}
+.email-check {
+  max-width: 31rem;
+  margin: 8vh auto;
+  padding: 1.5rem;
+  border: 1px solid #8886;
+  border-radius: 1rem;
+}
+.email-check h1 {
+  font-weight: 600;
+  font-size: 1.6rem;
+  margin-bottom: 0.75rem;
+}

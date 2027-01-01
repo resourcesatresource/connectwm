@@ -53,7 +53,7 @@ const ChangePasswordDrawer: React.FC<ChangePasswordDrawerProps> = ({
   isOpen,
   onClose,
 }) => {
-  const { token } = useAuth();
+  const { token, logout } = useAuth();
   const [values, setValues] = useState<ChangePasswordValues>(initialValues);
   const [errors, setErrors] = useState<ChangePasswordErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -152,6 +152,7 @@ const ChangePasswordDrawer: React.FC<ChangePasswordDrawerProps> = ({
       }
 
       toast.success("Password changed successfully");
+      logout();
       setValues(initialValues);
       setErrors({});
       onClose();

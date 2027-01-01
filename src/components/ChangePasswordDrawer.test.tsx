@@ -6,7 +6,7 @@ import ChangePasswordDrawer from "./ChangePasswordDrawer";
 import { API } from "../configs";
 
 jest.mock("../context/AuthContext", () => ({
-  useAuth: () => ({ token: "test-token" }),
+  useAuth: () => ({ token: "test-token", logout: jest.fn() }),
 }));
 
 jest.mock("sonner", () => ({
