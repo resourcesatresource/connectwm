@@ -169,7 +169,14 @@ const ChangePasswordDrawer: React.FC<ChangePasswordDrawerProps> = ({
   };
 
   return (
-    <Drawer open={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <Drawer
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open && !isSubmitting) {
+          onClose();
+        }
+      }}
+    >
       <DrawerContent className="mx-auto max-w-lg rounded-t-[2.5rem] border-border/70 bg-background">
         <DrawerBody className="px-6 py-4 scrollbar-none">
           <DrawerHeader className="px-0 pb-2">
@@ -282,6 +289,7 @@ const ChangePasswordDrawer: React.FC<ChangePasswordDrawerProps> = ({
                 variant="outline"
                 size="lg"
                 className="h-12 w-full rounded-2xl border-border/70 text-base font-semibold"
+                disabled={isSubmitting}
                 onClick={onClose}
               >
                 Cancel
