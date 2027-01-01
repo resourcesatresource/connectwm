@@ -13,6 +13,8 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 
 import Header from "../components/layout/Header";
+import {EmailFlow} from "../EmailFlow";
+import {useAuth} from "../context/AuthContext";
 import { useProfile } from "../context/ProfileContext";
 import { Card, CardContent, CardHeader } from "../components/ui/card";
 import { Badge } from "../components/ui/badge";
@@ -76,6 +78,7 @@ function CopyField({ label, value, icon, mono = false }: { label: string; value:
 }
 
 const MyProfile: React.FC = () => {
+  const {token,login}=useAuth();
   const { userProfile: user, isLoading } = useProfile();
   const [isEditOpen, setIsEditOpen] = React.useState(false);
   const [isChangePasswordOpen, setIsChangePasswordOpen] = React.useState(false);
@@ -168,6 +171,7 @@ const MyProfile: React.FC = () => {
                 </div>
               </div>
 
+              <details className="email-help"><summary>Change email</summary><EmailFlow purpose="account" token={token||undefined} done={login}/></details>
               <div><h3 className="font-semibold">Your access</h3><p>You can manage your own profile and links. User and administrator management is available to the super user in Movies Genres.</p></div>
               <Separator className="bg-border/40" />
 

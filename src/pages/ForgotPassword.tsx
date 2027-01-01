@@ -1,5 +1,5 @@
-import { type ChangeEvent, type FormEvent, useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { type ChangeEvent, type FormEvent, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { Mail01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { toast } from "sonner";
@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import Header from "../components/layout/Header";
 import { Alert, AlertDescription, AlertTitle } from "../components/ui/alert";
 import { Badge } from "../components/ui/badge";
+import {Recovery} from "../EmailFlow";
 import { Button } from "../components/ui/button";
 import {
   Card,
@@ -26,12 +27,9 @@ import {
 } from "../components/ui/field";
 import { Input } from "../components/ui/input";
 import { API } from "../configs";
-import { useAuth } from "../context/AuthContext";
 import { validateEmail } from "../utils/validation";
 
 function ForgotPassword() {
-  const { isAuthenticated } = useAuth();
-  const navigate = useNavigate();
   const location = useLocation();
   const initialEmail =
     (location.state as { email?: string } | null)?.email ?? "";
@@ -41,12 +39,6 @@ function ForgotPassword() {
   const [formError, setFormError] = useState<string | null>(null);
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  useEffect(() => {
-    if (isAuthenticated) {
-      navigate("/dashboard");
-    }
-  }, [isAuthenticated, navigate]);
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     setEmail(event.target.value);
@@ -154,7 +146,7 @@ function ForgotPassword() {
               <CardTitle>Forgot Password</CardTitle>
               <CardDescription>
                 {submittedEmail
-                  ? "Your password reset instructions are on the way."
+                  ? "Only verified addresses receive a reset link."
                   : "We will email you a link to reset your password."}
               </CardDescription>
             </CardHeader>
@@ -164,7 +156,7 @@ function ForgotPassword() {
                   <Alert>
                     <AlertTitle>Check your inbox</AlertTitle>
                     <AlertDescription>
-                      We sent a password reset link to{" "}
+                      If verified, a reset link will be sent to{" "}
                       <span className="font-medium text-foreground">
                         {submittedEmail}
                       </span>
@@ -240,7 +232,7 @@ function ForgotPassword() {
                   </CardFooter>
                 </form>
               )}
-            </CardContent>
+            <Recovery/></CardContent>
           </Card>
         </section>
       </div>

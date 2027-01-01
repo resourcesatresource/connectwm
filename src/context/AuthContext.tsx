@@ -1,4 +1,11 @@
-import React, { createContext, useContext, useState, useCallback, ReactNode } from "react";
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+  ReactNode,
+} from "react";
 import { User } from "../types";
 
 interface AuthContextType {
@@ -11,31 +18,56 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [token, setToken] = useState<string | null>(localStorage.getItem("connectwm-token"));
+export const AuthProvider: React.FC<{ children: ReactNode }> = ({
+  children,
+}) => {
+  const [token, setToken] = useState<string | null>(
+    localStorage.getItem("connectwm-token"),
+  );
   const [user, setUser] = useState<User | null>(() => {
     const savedUser = localStorage.getItem("connectwm-user");
     return savedUser ? JSON.parse(savedUser) : null;
   });
 
   const login = (newToken: string, newUser: User) => {
-    localStorage.setItem("connectwm-token", newToken);
     localStorage.setItem("connectwm-user", JSON.stringify(newUser));
+    localStorage.setItem("connectwm-token", newToken);
     setToken(newToken);
     setUser(newUser);
   };
 
+  const sync = useCallback(() => {
+    const latest = localStorage.getItem("connectwm-token");
+    if (latest === token) return;
+    const saved = localStorage.getItem("connectwm-user");
+    setUser(latest && saved ? JSON.parse(saved) : null);
+    setToken(latest);
+  }, [token]);
+
+  useEffect(() => {
+    window.addEventListener("storage", sync);
+    window.addEventListener("focus", sync);
+    sync();
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("focus", sync);
+    };
+  }, [sync]);
+
   const logout = useCallback(() => {
+    if (localStorage.getItem("connectwm-token") !== token) return sync();
     localStorage.removeItem("connectwm-token");
     localStorage.removeItem("connectwm-user");
     setToken(null);
     setUser(null);
-  }, []);
+  }, [sync, token]);
 
   const isAuthenticated = !!token;
 
   return (
-    <AuthContext.Provider value={{ token, user, isAuthenticated, login, logout }}>
+    <AuthContext.Provider
+      value={{ token, user, isAuthenticated, login, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );

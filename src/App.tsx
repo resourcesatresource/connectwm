@@ -10,13 +10,15 @@ import MyProfile from "./pages/MyProfile";
 import NotFound from "./pages/NotFound";
 import { ThemeProvider } from "./components/theme-provider";
 import { AuthProvider, useAuth } from "./context/AuthContext";
-import { ProfileProvider } from "./context/ProfileContext";
+import { ProfileProvider, useProfile } from "./context/ProfileContext";
 import { Toaster } from "sonner";
 import "./App.css";
 import ScrollToTop from "./components/ScrollToTop";
 
 const PrivateRoute = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated } = useAuth();
+  const { verificationGate } = useProfile();
+  if (isAuthenticated && verificationGate) return <>{verificationGate}</>;
   return isAuthenticated ? <>{children}</> : <Navigate to="/login" />;
 };
 
