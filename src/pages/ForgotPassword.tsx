@@ -1,5 +1,5 @@
-import { type ChangeEvent, type FormEvent, useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { type ChangeEvent, type FormEvent, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { Mail01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { toast } from "sonner";
@@ -27,12 +27,9 @@ import {
 } from "../components/ui/field";
 import { Input } from "../components/ui/input";
 import { API } from "../configs";
-import { useAuth } from "../context/AuthContext";
 import { validateEmail } from "../utils/validation";
 
 function ForgotPassword() {
-  const { isAuthenticated } = useAuth();
-  const navigate = useNavigate();
   const location = useLocation();
   const initialEmail =
     (location.state as { email?: string } | null)?.email ?? "";
@@ -42,12 +39,6 @@ function ForgotPassword() {
   const [formError, setFormError] = useState<string | null>(null);
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  useEffect(() => {
-    if (isAuthenticated) {
-      navigate("/dashboard");
-    }
-  }, [isAuthenticated, navigate]);
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     setEmail(event.target.value);

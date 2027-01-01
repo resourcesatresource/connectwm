@@ -48,3 +48,49 @@ test("asks for the password only when correcting the address", () => {
   });
   expect(screen.getByLabelText("Current password")).toBeRequired();
 });
+
+test("correcting an occupied address requires a second explicit confirmation", async () => {
+  const done = jest.fn();
+  const send = jest.spyOn(global, "fetch");
+  for (const data of [
+    { challengeId: "ticket" },
+    { id: "confirmReclaim" },
+    { token: "new" },
+  ])
+    send.mockResolvedValueOnce({
+      ok: !data.id,
+      json: async () => data,
+    } as Response);
+  render(
+    <EmailFlow
+      purpose="account"
+      token="old"
+      current="typo@example.com"
+      done={done}
+    />,
+  );
+  fireEvent.change(screen.getByLabelText("Email address"), {
+    target: { value: "correct@example.com" },
+  });
+  fireEvent.change(screen.getByLabelText("Current password"), {
+    target: { value: "original" },
+  });
+  fireEvent.click(screen.getByText("Send code"));
+  fireEvent.change(await screen.findByLabelText("Verification code"), {
+    target: { value: "001234" },
+  });
+  fireEvent.click(screen.getByText("Verify email"));
+  const confirm = await screen.findByText("Claim address for this account");
+  expect(done).not.toHaveBeenCalled();
+  expect(JSON.parse(String(send.mock.calls[1][1]?.body))).not.toHaveProperty(
+    "reclaim",
+  );
+  fireEvent.click(confirm);
+  await waitFor(() => expect(done).toHaveBeenCalledTimes(1));
+  expect(JSON.parse(String(send.mock.calls[2][1]?.body))).toEqual({
+    purpose: "account",
+    challengeId: "ticket",
+    code: "001234",
+    reclaim: true,
+  });
+});

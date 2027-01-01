@@ -13,6 +13,7 @@ import { useAuth } from "./AuthContext";
 import { toast } from "sonner";
 
 interface ProfileContextType {
+  verificationGate: ReactNode;
   userProfile: User | null;
   isLoading: boolean;
   refreshProfile: () => Promise<void>;
@@ -38,6 +39,11 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({
   const refreshProfile = useCallback(async () => {
     if (!token) return;
 
+    const current = () =>
+      activeToken.current === token &&
+      localStorage.getItem("connectwm-token") === token;
+    if (!current()) return;
+    setFailed(false);
     setIsLoading(true);
     setUserProfile((prev) => (prev ? { ...prev, role: undefined } : null));
     try {
@@ -49,7 +55,7 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({
         body: JSON.stringify({ token }),
       });
 
-      if (activeToken.current !== token) return;
+      if (!current()) return;
       if (response.status === 401) {
         toast.error(
           "Your session has expired or is no longer valid. Please sign in again.",
@@ -63,7 +69,7 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({
       }
 
       const data = await response.json();
-      if (activeToken.current !== token) return;
+      if (!current()) return;
       if (data.status === "OK" && data.user) {
         setCheck({
           token,
@@ -75,9 +81,9 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({
         localStorage.setItem("connectwm-user", JSON.stringify(data.user));
       }
     } catch (err) {
-      if (activeToken.current === token) setFailed(true);
+      if (current()) setFailed(true);
     } finally {
-      setIsLoading(false);
+      if (current()) setIsLoading(false);
     }
   }, [token, logout]);
 
@@ -90,6 +96,9 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({
   useEffect(() => {
     if (isAuthenticated) {
       refreshProfile();
+    } else {
+      setIsLoading(false);
+      setCheck(null);
     }
   }, [isAuthenticated, refreshProfile]);
 
@@ -102,8 +111,9 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({
     return () => window.removeEventListener("focus", refresh);
   }, [isAuthenticated, refreshProfile]);
 
+  let verificationGate = null;
   if (token && check?.token !== token)
-    return (
+    verificationGate = (
       <main className="email-check">
         {failed ? (
           <>
@@ -123,8 +133,8 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({
         )}
       </main>
     );
-  if (token && check?.pending)
-    return (
+  else if (token && check?.pending)
+    verificationGate = (
       <main className="email-check">
         <h1>Verify your email</h1>
         <p>
@@ -132,16 +142,20 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({
           enter your current password.
         </p>
         <EmailFlow
+          key={token}
           purpose="account"
           current={check.email}
           token={token}
           cancel={logout}
           done={login}
         />
+        <a href="/forgot-password">Recover an account</a>
       </main>
     );
   return (
-    <ProfileContext.Provider value={{ userProfile, isLoading, refreshProfile }}>
+    <ProfileContext.Provider
+      value={{ verificationGate, userProfile, isLoading, refreshProfile }}
+    >
       {children}
     </ProfileContext.Provider>
   );

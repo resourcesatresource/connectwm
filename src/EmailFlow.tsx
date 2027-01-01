@@ -2,7 +2,9 @@ import { API } from "./configs";
 import { useState, useEffect } from "react";
 import "./EmailFlow.css";
 const base = API.BE.BASE;
-const supportEmail = process.env.REACT_APP_SUPPORT_EMAIL?.trim() || "resourcesatresource@gmail.com";
+const supportEmail =
+  process.env.REACT_APP_SUPPORT_EMAIL?.trim() ||
+  "resourcesatresource@gmail.com";
 type Details = { _id: string; name: string; email: string; isAdmin: boolean };
 type Props = {
   purpose: "signup" | "account" | "recover" | "support";
@@ -86,6 +88,7 @@ export function EmailFlow({
             {
               ...proof,
               purpose,
+              ...(purpose === "account" && reclaim ? { reclaim: true } : {}),
               ...ticket,
               ...(support ? { newPassword: password.trim() } : {}),
             },
@@ -142,9 +145,10 @@ export function EmailFlow({
             </label>
             {reclaim && (
               <p role="alert">
-                An unverified account uses this address. Creating a separate
-                account will remove this address from it. If it’s yours, go back
-                and sign in to keep your data.
+                An unverified account uses this address.{" "}
+                {signup
+                  ? "Creating a separate account will remove this address from it. If it’s yours, go back and sign in to keep your data."
+                  : "Claiming it removes the address from that account. Your current account keeps its data. No data will be transferred."}
               </p>
             )}
           </>
@@ -213,7 +217,9 @@ export function EmailFlow({
             : !challengeId
               ? "Send code"
               : reclaim
-                ? "Create separate account"
+                ? signup
+                  ? "Create separate account"
+                  : "Claim address for this account"
                 : signup
                   ? "Verify and create account"
                   : "Verify email"}
