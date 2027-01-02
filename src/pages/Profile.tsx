@@ -7,6 +7,9 @@ import {
   Share01Icon,
   DashboardSpeed01Icon,
   EyeIcon,
+  Search01Icon,
+  Home01Icon,
+  ArrowLeft01Icon,
 } from "@hugeicons/core-free-icons";
 
 
@@ -17,6 +20,7 @@ import { profileIdentifier, profilePath } from "../utils/profileUrl";
 import { buildProfileSharePayload, formatProfileTitle } from "../utils/shareMeta";
 import { toast } from "sonner";
 import CardList from "../components/CardList";
+import Header from "../components/layout/Header";
 import { API } from "../configs";
 import { Connection, CustomerDetails } from "../types";
 import { useAuth } from "../context/AuthContext";
@@ -52,7 +56,9 @@ function Profile() {
   const [connectionList, setConnectionList] = useState<Connection[]>([]);
   const [customer, setCustomer] = useState<CustomerDetails | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isNotFound, setIsNotFound] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const requestedId = paramId || fallbackCustomerId;
 
   const scrollToSection = (sectionId: string) => {
     const element = document.getElementById(sectionId);
@@ -74,10 +80,19 @@ function Profile() {
   const fetchConnections = async (id: string) => {
     const currentRequest = ++requestId.current;
     setIsLoading(true);
+    setIsNotFound(false);
     setErrorMessage(null);
 
     try {
       const response = await fetch(`${API.BE.CUSTOMERS}/${encodeURIComponent(id)}`);
+
+      if (response.status === 404) {
+        if (currentRequest !== requestId.current) return;
+        setCustomer(null);
+        setConnectionList([]);
+        setIsNotFound(true);
+        return;
+      }
 
       if (!response.ok) {
         throw new Error("Unable to load this profile right now.");
@@ -87,6 +102,12 @@ function Profile() {
       const customerDetails = data?.[0] ?? null;
 
       if (currentRequest !== requestId.current) return;
+      if (!customerDetails) {
+        setCustomer(null);
+        setConnectionList([]);
+        setIsNotFound(true);
+        return;
+      }
       const username = customerDetails?.userId?.username;
       const userId = customerDetails?.userId?._id;
       if (userId && profileIdentifier(userId, username) !== id) {
@@ -98,6 +119,7 @@ function Profile() {
       if (currentRequest !== requestId.current) return;
       setCustomer(null);
       setConnectionList([]);
+      setIsNotFound(false);
       setErrorMessage(
         error instanceof Error
           ? error.message
@@ -120,12 +142,121 @@ function Profile() {
   }, [paramId]);
 
   useEffect(() => {
+    if (isNotFound) {
+      document.title = "Profile Not Found | ConnectWM";
+      return () => {
+        document.title = "ConnectWM | Connect With Me";
+      };
+    }
     if (!customer) return;
     document.title = formatProfileTitle(customer.name, customer.bio);
     return () => {
       document.title = "ConnectWM | Connect With Me";
     };
-  }, [customer]);
+  }, [customer, isNotFound]);
+
+  if (!isLoading && isNotFound) {
+    return (
+      <main className="relative min-h-screen overflow-hidden bg-background px-4 py-6 sm:px-6 lg:px-8">
+        <div className="pointer-events-none absolute inset-0">
+          <div className="absolute inset-x-0 top-0 h-72 bg-[radial-gradient(circle_at_top,_hsl(var(--primary)/0.16),_transparent_65%)]" />
+          <div className="absolute inset-x-0 bottom-0 h-80 bg-[radial-gradient(circle_at_bottom,_hsl(var(--accent)/0.2),_transparent_70%)]" />
+        </div>
+
+        <div className="relative mx-auto flex min-h-[calc(100vh-3rem)] w-full max-w-7xl flex-col gap-6">
+          <Header />
+
+          <div className="flex flex-1 items-center justify-center py-8">
+            <Card className="w-full max-w-xl overflow-hidden border-border/70 bg-card/85 shadow-xl backdrop-blur">
+              <CardContent className="p-6 sm:p-10">
+                <Empty className="gap-6 p-0 md:p-0">
+                  <EmptyHeader className="max-w-md gap-3">
+                    <EmptyMedia
+                      variant="icon"
+                      className="size-16 rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20 [&_svg:not([class*='size-'])]:size-8"
+                    >
+                      <HugeiconsIcon icon={Search01Icon} strokeWidth={1.8} />
+                    </EmptyMedia>
+                    <Badge
+                      variant="outline"
+                      className="rounded-full border-border/70 bg-background/70 px-3 py-1 text-xs font-medium text-muted-foreground"
+                    >
+                      404 · Profile unavailable
+                    </Badge>
+                    <EmptyTitle className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+                      Profile not found
+                    </EmptyTitle>
+                    <EmptyDescription className="text-sm leading-6 sm:text-base">
+                      We couldn&apos;t find a ConnectWM profile for{" "}
+                      <span className="break-all font-medium text-foreground">
+                        {requestedId}
+                      </span>
+                      . Check the username or link and try again.
+                    </EmptyDescription>
+                  </EmptyHeader>
+
+                  <EmptyContent className="flex-col gap-3 sm:flex-row sm:justify-center">
+                    {isAuthenticated ? (
+                      <Button asChild className="h-11 w-full rounded-2xl px-6 sm:w-auto">
+                        <Link to="/dashboard">
+                          <HugeiconsIcon
+                            icon={DashboardSpeed01Icon}
+                            data-icon="inline-start"
+                            size={18}
+                            strokeWidth={1.8}
+                          />
+                          Go to Dashboard
+                        </Link>
+                      </Button>
+                    ) : (
+                      <Button asChild className="h-11 w-full rounded-2xl px-6 sm:w-auto">
+                        <Link to="/register">Create My Profile</Link>
+                      </Button>
+                    )}
+                    <Button
+                      asChild
+                      variant="outline"
+                      className="h-11 w-full rounded-2xl border-border/70 px-6 sm:w-auto"
+                    >
+                      <Link to="/">
+                        <HugeiconsIcon
+                          icon={Home01Icon}
+                          data-icon="inline-start"
+                          size={18}
+                          strokeWidth={1.8}
+                        />
+                        Back to Home
+                      </Link>
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      className="h-11 w-full rounded-2xl px-4 text-muted-foreground hover:text-foreground sm:w-auto"
+                      onClick={() => navigate(-1)}
+                    >
+                      <HugeiconsIcon
+                        icon={ArrowLeft01Icon}
+                        data-icon="inline-start"
+                        size={18}
+                        strokeWidth={1.8}
+                      />
+                      Go Back
+                    </Button>
+                  </EmptyContent>
+                </Empty>
+              </CardContent>
+            </Card>
+          </div>
+
+          <footer className="mt-auto flex flex-col items-center justify-center gap-2 border-t border-border/40 pt-8 text-center">
+            <p className="text-xs text-muted-foreground/70">
+              Create your own professional digital presence in seconds.
+            </p>
+          </footer>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-background px-4 py-6 sm:px-6 lg:px-8">
