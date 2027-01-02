@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
   ArrowLeft01Icon,
@@ -14,6 +14,13 @@ import { HugeiconsIcon } from "@hugeicons/react";
 
 import { profilePath } from "../../utils/profileUrl";
 import BrandMark from "../BrandMark";
+import {
+  isInteractiveTarget,
+  NewYearAmbient,
+  NewYearPill,
+  triggerNewYearBurst,
+} from "../NewYearHeaderAccent";
+import { getNewYearState } from "../../utils/newYear";
 import { useTheme } from "../theme-provider";
 import { Button } from "../ui/button";
 import { useAuth } from "../../context/AuthContext";
@@ -42,10 +49,26 @@ const Header: React.FC = () => {
   };
 
   const isHome = location.pathname === "/";
+  const newYear = useMemo(() => getNewYearState(), []);
+
+  const handleHeaderTap = (event: React.MouseEvent<HTMLElement>) => {
+    if (!newYear.active || isInteractiveTarget(event.target)) return;
+    triggerNewYearBurst(event.clientX, event.clientY, {
+      reduceSnow: true,
+    });
+  };
 
   return (
-    <header className="flex items-center justify-between gap-3 rounded-full border border-border/70 bg-background/80 px-3 py-2 shadow-sm backdrop-blur sm:px-4">
-      <div className="flex items-center gap-2">
+    <header
+      onClick={handleHeaderTap}
+      className={`flex items-center justify-between gap-3 rounded-full border border-border/70 bg-background/80 px-3 py-2 shadow-sm backdrop-blur sm:px-4${
+        newYear.active
+          ? " relative overflow-hidden cursor-pointer ny-header-accent"
+          : ""
+      }`}
+    >
+      {newYear.active && <NewYearAmbient />}
+      <div className="relative z-10 flex items-center gap-2">
         {!isHome && !isAuthenticated && (
           <Button asChild variant="ghost" className="rounded-full px-3">
             <Link to="/">
@@ -61,7 +84,7 @@ const Header: React.FC = () => {
         <BrandMark subtitle="Connect With Me in one shareable link" />
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="relative z-10 flex items-center gap-2">
         {isAuthenticated ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -122,6 +145,7 @@ const Header: React.FC = () => {
           </Button>
         )}
         
+        {newYear.active && <NewYearPill year={newYear.year} />}
         <Button
           type="button"
           variant="outline"
