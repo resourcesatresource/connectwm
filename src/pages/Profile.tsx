@@ -297,27 +297,43 @@ function Profile() {
           id="profile-overview"
           className="overflow-hidden border-border/70 bg-card/80"
         >
-          <CardContent className="grid gap-8 p-6 md:grid-cols-[220px_minmax(0,1fr)] md:p-8">
-            <div className="relative mx-auto flex w-full max-w-[220px] items-center justify-center">
-              <div className="absolute inset-0 rounded-[2.5rem] bg-[radial-gradient(circle_at_center,_hsl(var(--primary)),_transparent_70%)] opacity-20 blur-3xl animate-pulse" />
-              <Avatar className="relative h-44 w-44 rounded-full shadow-2xl ring-1 ring-border/50 sm:h-52 sm:w-52 overflow-hidden border-4 border-background/50 backdrop-blur-xl">
-                <AvatarImage src={customer?.userId?.profileImage} alt={customer?.name} className="object-cover" />
-                <AvatarFallback className="flex h-full w-full items-center justify-center rounded-full bg-gradient-to-br from-primary via-primary/80 to-accent text-5xl font-bold text-primary-foreground shadow-inner">
-                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_white/20,_transparent_40%)]" />
-                  {isLoading ? (
-                    <div className="flex h-full w-full items-center justify-center">
-                      <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary-foreground/20 border-t-primary-foreground" />
-                    </div>
-                  ) : (
-                    (customer?.name || "Connect").slice(0, 1).toUpperCase()
-                  )}
-                </AvatarFallback>
+          <div className="relative aspect-[3/1] min-h-[120px] max-h-64 w-full overflow-hidden bg-muted/40">
+            {isLoading ? (
+              <Skeleton className="h-full w-full rounded-none" />
+            ) : customer?.userId?.profileHeader ? (
+              <img
+                src={customer.userId.profileHeader}
+                alt={`${customer?.name || "Profile"} header`}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <div
+                aria-hidden="true"
+                className="h-full w-full bg-[radial-gradient(circle_at_top_left,_hsl(var(--primary)/0.22),_transparent_58%),radial-gradient(circle_at_bottom_right,_hsl(var(--accent)/0.45),_transparent_65%)]"
+              />
+            )}
+          </div>
 
-              </Avatar>
+          <CardContent className="flex flex-col gap-5 px-6 pb-6 pt-0 md:px-8 md:pb-8">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div className="relative z-10 -mt-14 w-fit sm:-mt-20">
+                <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_center,_hsl(var(--primary)),_transparent_70%)] opacity-20 blur-3xl animate-pulse" />
+                <Avatar className="relative h-28 w-28 overflow-hidden rounded-full border-4 border-card shadow-2xl ring-1 ring-border/50 sm:h-36 sm:w-36 md:h-40 md:w-40">
+                  <AvatarImage src={customer?.userId?.profileImage} alt={customer?.name} className="object-cover" />
+                  <AvatarFallback className="flex h-full w-full items-center justify-center rounded-full bg-gradient-to-br from-primary via-primary/80 to-accent text-4xl font-bold text-primary-foreground shadow-inner sm:text-5xl">
+                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_white/20,_transparent_40%)]" />
+                    {isLoading ? (
+                      <div className="flex h-full w-full items-center justify-center">
+                        <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary-foreground/20 border-t-primary-foreground" />
+                      </div>
+                    ) : (
+                      (customer?.name || "Connect").slice(0, 1).toUpperCase()
+                    )}
+                  </AvatarFallback>
+                </Avatar>
+              </div>
 
-            </div>
-            <div className="flex flex-col justify-center gap-5">
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2 sm:pb-2">
                 <Badge className="rounded-full px-4 py-1.5">Digital profile</Badge>
                 <Badge
                   variant="outline"
@@ -348,17 +364,25 @@ function Profile() {
                   );
                 })()}
               </div>
-              <CardHeader className="flex flex-col gap-3 p-0">
-                <CardTitle className="text-3xl font-semibold tracking-tight text-foreground sm:text-5xl">
+            </div>
+
+            <CardHeader className="flex flex-col gap-2 p-0">
+              <div className="flex flex-col gap-1">
+                <CardTitle className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl md:text-5xl">
                   {isLoading ? "Loading profile..." : customer?.name || "Connect profile"}
                 </CardTitle>
-                <CardDescription className="max-w-2xl whitespace-pre-wrap text-base leading-7 sm:text-lg">
-                  {errorMessage
-                    ? "The profile could not be loaded. You can retry the request below."
-                    : customer?.bio || ""}
-                </CardDescription>
-              </CardHeader>
-            </div>
+                {!isLoading && customer?.userId?.username && (
+                  <p className="text-sm font-medium text-muted-foreground sm:text-base">
+                    @{customer.userId.username}
+                  </p>
+                )}
+              </div>
+              <CardDescription className="max-w-2xl whitespace-pre-wrap text-base leading-7 sm:text-lg">
+                {errorMessage
+                  ? "The profile could not be loaded. You can retry the request below."
+                  : customer?.bio || ""}
+              </CardDescription>
+            </CardHeader>
           </CardContent>
         </Card>
 

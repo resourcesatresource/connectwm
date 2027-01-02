@@ -29,6 +29,7 @@ import {
   validateUsername,
 } from "../utils/validation";
 import AvatarUpload from "./AvatarUpload";
+import ProfileHeaderUpload from "./ProfileHeaderUpload";
 
 interface ProfileEditDrawerProps {
   isOpen: boolean;
@@ -148,13 +149,19 @@ const ProfileEditDrawer: React.FC<ProfileEditDrawerProps> = ({ isOpen, onClose }
       <DrawerContent className="mx-auto max-w-lg rounded-t-[2.5rem] border-border/70 bg-background">
         <DrawerBody className="px-6 py-4 scrollbar-none">
           <DrawerHeader className="px-0 pb-2">
-            <div className="mx-auto mb-4">
-              <AvatarUpload
-                name={userProfile?.name || ""}
-                currentImage={userProfile?.profileImage}
-                avatarClassName="h-20 w-20 rounded-full border-4 border-background shadow-xl"
-                fallbackClassName="bg-primary text-2xl font-bold text-primary-foreground"
+            <div className="mb-4 flex flex-col items-center">
+              <ProfileHeaderUpload
+                compact
+                currentHeader={userProfile?.profileHeader}
               />
+              <div className="relative z-10 -mt-10">
+                <AvatarUpload
+                  name={userProfile?.name || ""}
+                  currentImage={userProfile?.profileImage}
+                  avatarClassName="h-20 w-20 rounded-full border-4 border-background shadow-xl"
+                  fallbackClassName="bg-primary text-2xl font-bold text-primary-foreground"
+                />
+              </div>
             </div>
             <DrawerTitle className="text-center text-2xl font-bold">
               Edit Profile
