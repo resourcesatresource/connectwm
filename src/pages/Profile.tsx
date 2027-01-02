@@ -329,18 +329,24 @@ function Profile() {
                         connectionList.length === 1 ? "link" : "links"
                       }`}
                 </Badge>
-                {customer?.createdAt && (
-                  <Badge
-                    variant="outline"
-                    className="rounded-full border-border/70 bg-background/70 px-4 py-1.5"
-                  >
-                    Joined{" "}
-                    {new Date(customer.createdAt).toLocaleDateString(undefined, {
-                      month: "short",
-                      year: "numeric",
-                    })}
-                  </Badge>
-                )}
+                {(() => {
+                  if (!customer?.createdAt) return null;
+                  const joinedDate = new Date(customer.createdAt);
+                  if (Number.isNaN(joinedDate.getTime())) return null;
+                  return (
+                    <Badge
+                      variant="outline"
+                      className="rounded-full border-border/70 bg-background/70 px-4 py-1.5"
+                    >
+                      Joined{" "}
+                      {joinedDate.toLocaleDateString(undefined, {
+                        month: "short",
+                        year: "numeric",
+                        timeZone: "UTC",
+                      })}
+                    </Badge>
+                  );
+                })()}
               </div>
               <CardHeader className="flex flex-col gap-3 p-0">
                 <CardTitle className="text-3xl font-semibold tracking-tight text-foreground sm:text-5xl">
