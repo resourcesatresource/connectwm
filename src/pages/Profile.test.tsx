@@ -77,3 +77,26 @@ test("sets expressive document title and shares name:bio payload", async () => {
     url: `${window.location.origin}/u/sam`,
   });
 });
+
+test("formats joined date in UTC and hides invalid dates", async () => {
+  const withTimestamp = (createdAt: string) => [
+    { _id: "customer", name: "Sam", createdAt, userId: { _id: userId, username: "sam" }, connections: [] },
+  ];
+  jest.spyOn(global, "fetch").mockResolvedValueOnce({
+    ok: true,
+    json: async () => withTimestamp("2025-01-31T23:30:00.000Z"),
+  } as Response);
+
+  const { unmount } = show("/u/sam");
+  expect(await screen.findByText(/Joined Jan 2025/)).toBeInTheDocument();
+  unmount();
+
+  jest.spyOn(global, "fetch").mockResolvedValueOnce({
+    ok: true,
+    json: async () => withTimestamp("not-a-date"),
+  } as Response);
+
+  show("/u/sam");
+  expect(await screen.findByText("Sam")).toBeInTheDocument();
+  expect(screen.queryByText(/Joined /)).not.toBeInTheDocument();
+});
