@@ -84,6 +84,121 @@
   .animate-spin-slow {
     animation: spin 8s linear infinite;
   }
+
+  .ny-header-accent {
+    background: linear-gradient(
+      180deg,
+      rgba(220, 232, 245, 0.72) 0%,
+      rgba(238, 245, 252, 0.56) 100%
+    );
+  }
+
+  .dark .ny-header-accent {
+    background: linear-gradient(
+      180deg,
+      rgba(30, 41, 59, 0.72) 0%,
+      rgba(15, 23, 42, 0.82) 100%
+    );
+  }
+
+  .ny-header-accent::after {
+    content: "";
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    bottom: 0;
+    height: 1px;
+    pointer-events: none;
+    z-index: 20;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(196, 162, 89, 0.35) 28%,
+      rgba(226, 200, 134, 0.72) 50%,
+      rgba(196, 162, 89, 0.35) 72%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: ny-sheen 7s ease-in-out infinite;
+  }
+
+  .dark .ny-header-accent::after {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(235, 205, 135, 0.25) 28%,
+      rgba(255, 236, 184, 0.62) 50%,
+      rgba(235, 205, 135, 0.25) 72%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+  }
+
+  .ny-greeting-toast {
+    animation: ny-greeting-pop 4.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .ny-toast-progress-bar {
+    animation: ny-toast-drain 4.2s linear forwards;
+  }
+}
+
+@keyframes ny-toast-drain {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes ny-greeting-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -44%) scale(0.94);
+  }
+  10%,
+  84% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -54%) scale(0.98);
+  }
+}
+
+@keyframes ny-sheen {
+  0%,
+  100% {
+    background-position: 0% 50%;
+    opacity: 0.6;
+  }
+  50% {
+    background-position: 100% 50%;
+    opacity: 1;
+  }
+}
+
+@keyframes ny-twinkle {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-header-accent::after,
+  .ny-twinkle,
+  .ny-greeting-toast,
+  .ny-toast-progress-bar {
+    animation: none;
+  }
 }
 
 @keyframes spin {
