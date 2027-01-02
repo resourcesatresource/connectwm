@@ -3,7 +3,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import Profile from "./Profile";
 
-jest.mock("../context/AuthContext", () => ({ useAuth: () => ({ isAuthenticated: true, user: { _id: "507f1f77bcf86cd799439011" } }) }));
+jest.mock("../context/AuthContext", () => ({ useAuth: () => ({ isAuthenticated: true, user: { _id: "507f1f77bcf86cd799439011" }, logout: jest.fn() }) }));
+jest.mock("../context/ProfileContext", () => ({ useProfile: () => ({ userProfile: { _id: "507f1f77bcf86cd799439011", name: "Sam", email: "sam@example.com", username: "sam" } }) }));
 jest.mock("../components/CardList", () => () => <div>Links</div>);
 
 const userId = "507f1f77bcf86cd799439011";
@@ -48,10 +49,43 @@ test("uses 12-character usernames in profile URLs", async () => {
 });
 
 test("does not redirect when loading a profile fails", async () => {
-  jest.spyOn(global, "fetch").mockResolvedValue({ ok: false } as Response);
+  jest.spyOn(global, "fetch").mockResolvedValue({ ok: false, status: 500 } as Response);
   show(`/u/${userId}`);
   expect(await screen.findByText("Unable to load social links")).toBeInTheDocument();
   expect(screen.getByTestId("location")).toHaveTextContent(`/u/${userId}`);
+});
+
+test("shows a graceful not-found state when a profile returns 404", async () => {
+  jest.spyOn(global, "fetch").mockResolvedValue({
+    ok: false,
+    status: 404,
+    json: async () => ({ message: "No records found for this resource." }),
+  } as Response);
+
+  show("/u/sauravsanjay");
+
+  expect(await screen.findByText("Profile not found")).toBeInTheDocument();
+  expect(screen.getByText("sauravsanjay")).toBeInTheDocument();
+  expect(screen.queryByText("Unable to load social links")).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /share/i })).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: /go to dashboard/i })).toHaveAttribute("href", "/dashboard");
+  expect(screen.getByRole("link", { name: /back to home/i })).toHaveAttribute("href", "/");
+  expect(screen.getByTestId("location")).toHaveTextContent("/u/sauravsanjay");
+  await waitFor(() => expect(document.title).toBe("Profile Not Found | ConnectWM"));
+});
+
+test("shows a graceful not-found state when the API returns an empty array", async () => {
+  jest.spyOn(global, "fetch").mockResolvedValue({
+    ok: true,
+    status: 200,
+    json: async () => [],
+  } as Response);
+
+  show("/u/missing-user");
+
+  expect(await screen.findByText("Profile not found")).toBeInTheDocument();
+  expect(screen.getByText("missing-user")).toBeInTheDocument();
+  expect(screen.queryByText("No connections yet")).not.toBeInTheDocument();
 });
 
 test("sets expressive document title and shares name:bio payload", async () => {
