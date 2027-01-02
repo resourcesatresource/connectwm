@@ -78,7 +78,11 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({
         });
         setUserProfile(data.user);
         // Also update the stored user in localStorage to keep it in sync for AuthContext
-        localStorage.setItem("connectwm-user", JSON.stringify(data.user));
+        try {
+          localStorage.setItem("connectwm-user", JSON.stringify(data.user));
+        } catch {
+          // Ignore storage quota / privacy mode errors when caching base64 images
+        }
       }
     } catch (err) {
       if (current()) setFailed(true);

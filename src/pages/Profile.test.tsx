@@ -134,3 +134,35 @@ test("formats joined date in UTC and hides invalid dates", async () => {
   expect(await screen.findByText("Sam")).toBeInTheDocument();
   expect(screen.queryByText(/Joined /)).not.toBeInTheDocument();
 });
+
+test("renders profile header image when present and fallback when absent", async () => {
+  jest.spyOn(global, "fetch").mockResolvedValueOnce({
+    ok: true,
+    json: async () => [
+      {
+        _id: "customer",
+        name: "Sam",
+        userId: {
+          _id: userId,
+          username: "sam",
+          profileHeader: "data:image/jpeg;base64,banner",
+        },
+        connections: [],
+      },
+    ],
+  } as Response);
+
+  const { unmount } = show("/u/sam");
+  const headerImg = await screen.findByAltText("Sam header");
+  expect(headerImg).toHaveAttribute("src", "data:image/jpeg;base64,banner");
+  unmount();
+
+  jest.spyOn(global, "fetch").mockResolvedValueOnce({
+    ok: true,
+    json: async () => profile("sam"),
+  } as Response);
+
+  show("/u/sam");
+  expect(await screen.findByText("Sam")).toBeInTheDocument();
+  expect(screen.queryByAltText("Sam header")).not.toBeInTheDocument();
+});

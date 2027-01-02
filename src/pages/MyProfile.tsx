@@ -23,6 +23,7 @@ import ProfileEditDrawer from "../components/ProfileEditDrawer";
 import ChangeEmailDrawer from "../components/ChangeEmailDrawer";
 import ChangePasswordDrawer from "../components/ChangePasswordDrawer";
 import AvatarUpload from "../components/AvatarUpload";
+import ProfileHeaderUpload from "../components/ProfileHeaderUpload";
 import ProfileBioEditor from "../components/ProfileBioEditor";
 
 function CopyButton({ value }: { value: string }) {
@@ -114,18 +115,21 @@ const MyProfile: React.FC = () => {
           <ProfileBioEditor userId={user._id} />
 
           <Card className="overflow-hidden border-border/60 bg-card/60 shadow-sm">
-            <CardHeader className="border-b border-border/40 bg-muted/20 pb-8 pt-8">
-              <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
-                <AvatarUpload
-                  name={user.name}
-                  currentImage={user.profileImage}
-                  avatarClassName="h-24 w-24 rounded-full border-4 border-background shadow-xl sm:h-32 sm:w-32"
-                  fallbackClassName="bg-primary text-3xl font-bold text-primary-foreground sm:text-4xl"
-                />
-                
-                <div className="flex flex-1 flex-col items-center gap-4 sm:items-start sm:pt-2">
-                  <div className="flex flex-col items-center gap-2 sm:items-start">
-                    <div className="flex items-center gap-3">
+            <ProfileHeaderUpload currentHeader={user.profileHeader} />
+            <CardHeader className="border-b border-border/40 bg-muted/20 px-6 pb-8 pt-0 sm:px-8">
+              <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-end sm:gap-5">
+                  <div className="relative z-10 -mt-12 sm:-mt-16">
+                    <AvatarUpload
+                      name={user.name}
+                      currentImage={user.profileImage}
+                      avatarClassName="h-24 w-24 rounded-full border-4 border-card shadow-xl sm:h-32 sm:w-32"
+                      fallbackClassName="bg-primary text-3xl font-bold text-primary-foreground sm:text-4xl"
+                    />
+                  </div>
+
+                  <div className="flex flex-col items-center gap-1.5 sm:items-start sm:pb-1">
+                    <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
                       <h2 className="text-2xl font-bold text-foreground sm:text-3xl">
                         {user.name}
                       </h2>
@@ -139,16 +143,16 @@ const MyProfile: React.FC = () => {
                       <CopyButton value={user.username || "no-username"} />
                     </div>
                   </div>
-                  
-                  <Button 
-                    variant="outline" 
-                    className="rounded-2xl border-border/70"
-                    onClick={() => setIsEditOpen(true)}
-                  >
-                    <HugeiconsIcon icon={Edit01Icon} data-icon="inline-start" size={16} />
-                    Edit Profile Details
-                  </Button>
                 </div>
+
+                <Button
+                  variant="outline"
+                  className="shrink-0 rounded-2xl border-border/70 sm:mb-1"
+                  onClick={() => setIsEditOpen(true)}
+                >
+                  <HugeiconsIcon icon={Edit01Icon} data-icon="inline-start" size={16} />
+                  Edit Profile Details
+                </Button>
               </div>
             </CardHeader>
             

@@ -6,6 +6,7 @@ export interface User {
   isAdmin: boolean;
   role?: "user" | "admin" | "superUser";
   profileImage?: string;
+  profileHeader?: string | null;
 }
 
 export interface Connection {
@@ -26,6 +27,7 @@ export interface CustomerDetails {
   userId: {
     _id: string;
     profileImage?: string;
+    profileHeader?: string | null;
     username?: string;
   };
   connections: Connection[];
